@@ -1,5 +1,6 @@
 "use client";
-import type { SubscriptionTier } from "@/types/api";\nimport type { ReactNode } from "react";
+import type { SubscriptionTier } from "@/types/api";
+import type { ReactNode } from "react";
 
 export const planIdentity: Record<SubscriptionTier, { label: string; icon: string; accent: string; paid: boolean }> = {
   FREE: { label: "Free", icon: "/plans/max-ai-logo.svg", accent: "#9299a5", paid: false },
