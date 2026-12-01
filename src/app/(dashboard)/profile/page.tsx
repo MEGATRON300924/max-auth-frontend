@@ -12,7 +12,7 @@ import { useToast } from "@/lib/hooks/useToast";
 import { profileApi } from "@/lib/api/profile";
 import { ApiError } from "@/lib/api/ApiError";
 import { getInitials } from "@/lib/utils/formatters";
-import { CountrySelect } from "@/components/profile/CountrySelect";
+import { CountrySelect } from "@/components/profile/CountrySelect";\nimport { ProfileRing } from "@/components/subscription/PlanIdentity";
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -134,7 +134,7 @@ export default function ProfilePage() {
                     event.currentTarget.src = "/user.png";
                   }
                 }}
-                className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-lg"
+                className="h-full w-full rounded-full object-cover shadow-lg"
                 referrerPolicy="no-referrer"
               />
               {isUploadingAvatar && (
