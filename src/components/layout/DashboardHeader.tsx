@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Menu, X, LogOut, User, Settings as SettingsIcon, Search, HelpCircle, Grid3X3 } from "lucide-react";
 import { useAuth } from "@/lib/auth/useAuth";
+import { ProfileRing } from "@/components/subscription/PlanIdentity";
 import { useToast } from "@/lib/hooks/useToast";
 import { Dropdown, DropdownItem } from "@/components/ui/Dropdown";
 import { DashboardSidebar } from "./DashboardSidebar";
