@@ -13,10 +13,11 @@ import { useAuth } from "@/lib/auth/useAuth";
 import { useToast } from "@/lib/hooks/useToast";
 import { ApiError } from "@/lib/api/ApiError";
 import { isValidEmail, isValidUsername, getPasswordStrength } from "@/lib/utils/validators";
+import { CountrySelect } from "@/components/profile/CountrySelect";
 
 const LAST_ACCOUNT_KEY = "max-auth:last-account";
 const ACCOUNTS_KEY = "max-auth:accounts";
-const STEP_COUNT = 5;
+const STEP_COUNT = 6;
 
 function calculateAge(dateOfBirth: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth);
@@ -47,6 +48,7 @@ export default function CreateAccountPage() {
   const [showAlmostEighteen, setShowAlmostEighteen] = useState(false);
   const [ageGroup, setAgeGroup] = useState<"UNDER_16" | "AGE_16_17" | "AGE_18_PLUS">("AGE_18_PLUS");
   const [parentEmail, setParentEmail] = useState("");
+  const [country, setCountry] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -54,11 +56,12 @@ export default function CreateAccountPage() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const stepTitles = ["What's your name?", "What should MAX call you?", "How old are you?", "What's your email?", "Create a password"];
+  const stepTitles = ["What's your name?", "What should MAX call you?", "How old are you?", "Where are you based?", "What's your email?", "Create a password"];
   const stepDescriptions = [
     "Enter your name to get your MAX Account started.",
     "Choose your display name and a unique username. You can change your display name later.",
     "Enter your date of birth so MAX can apply the right protections and approval steps.",
+    "Choose your country so MAX can tailor regional settings, local information, and relevant experiences.",
     "Use an email address you can access. We'll send you a verification link.",
     "Choose a password you don't use for another account.",
   ];
@@ -72,10 +75,11 @@ export default function CreateAccountPage() {
     if (step === 1 && !isValidUsername(username)) errors.username = "Use 3–32 letters, numbers, underscores, or periods.";
     if (step === 2 && calculateAge(dateOfBirth) === null) errors.dateOfBirth = "Choose a valid date of birth that is not in the future.";
     if (step === 2 && !ageConfirmed) errors.age = "Please confirm that your date of birth is correct.";
-    if (step === 3 && ageGroup !== "AGE_18_PLUS" && !isValidEmail(parentEmail)) errors.parentEmail = "Enter a valid parent or guardian email address.";
-    if (step === 3 && ageGroup !== "AGE_18_PLUS" && parentEmail.trim().toLowerCase() === email.trim().toLowerCase() && isValidEmail(email)) errors.parentEmail = "Use a parent or guardian email address, not your own.";
-    if (step === 3 && !isValidEmail(email)) errors.email = "Enter a valid email address.";
-    if (step === 4 && !getPasswordStrength(password).meetsMinimum) errors.password = "Use at least 8 characters, including a letter and a number.";
+    if (step === 3 && !/^[A-Z]{2}$/.test(country)) errors.country = "Select your country to continue.";
+    if (step === 4 && ageGroup !== "AGE_18_PLUS" && !isValidEmail(parentEmail)) errors.parentEmail = "Enter a valid parent or guardian email address.";
+    if (step === 4 && ageGroup !== "AGE_18_PLUS" && parentEmail.trim().toLowerCase() === email.trim().toLowerCase() && isValidEmail(email)) errors.parentEmail = "Use a parent or guardian email address, not your own.";
+    if (step === 4 && !isValidEmail(email)) errors.email = "Enter a valid email address.";
+    if (step === 5 && !getPasswordStrength(password).meetsMinimum) errors.password = "Use at least 8 characters, including a letter and a number.";
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -119,6 +123,7 @@ export default function CreateAccountPage() {
         password,
         ageConfirmed: true,
         ageGroup,
+        country,
         ...(ageGroup !== "AGE_18_PLUS" ? { parentEmail: parentEmail.trim() } : {}),
         rememberMe,
       });
@@ -237,6 +242,13 @@ export default function CreateAccountPage() {
 
         {step === 3 && (
           <div className="space-y-4">
+            <CountrySelect value={country} onChange={(value) => { setCountry(value); setFieldErrors((current) => ({ ...current, country: "" })); }} />
+            {fieldErrors.country && <p role="alert" className="text-sm text-danger">{fieldErrors.country}</p>}
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="space-y-4">
             {ageGroup !== "AGE_18_PLUS" && (
               <Input label="Parent or guardian email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} icon={<Mail className="h-4 w-4" />} value={parentEmail} onChange={(event) => setParentEmail(event.target.value)} error={fieldErrors.parentEmail} placeholder="parent@example.com" required autoFocus />
             )}
@@ -244,7 +256,7 @@ export default function CreateAccountPage() {
           </div>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <div className="space-y-3">
             <Input label="Password" type="password" autoComplete="new-password" icon={<Lock className="h-4 w-4" />} value={password} onChange={(event) => setPassword(event.target.value)} error={fieldErrors.password} placeholder="Create a strong password" required autoFocus />
             <PasswordStrengthMeter password={password} />
