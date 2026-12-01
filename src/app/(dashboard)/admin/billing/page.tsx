@@ -16,6 +16,7 @@ type PaystackMode = {
   testCredentialsConfigured: boolean;
   testWebhookSecretConfigured: boolean;
   testPlansConfigured: boolean;
+  testPlanOverridesConfigured?: boolean;
 };
 
 export default function AdminBillingPage() {
@@ -83,7 +84,7 @@ export default function AdminBillingPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex items-center gap-2 border border-glass-border p-3 text-sm"><CheckCircle2 className={mode.testCredentialsConfigured ? "h-4 w-4 text-emerald-600" : "h-4 w-4 text-amber-600"} />Test secret key {mode.testCredentialsConfigured ? "configured" : "missing"}</div>
-              <div className="flex items-center gap-2 border border-glass-border p-3 text-sm"><CheckCircle2 className={mode.testPlansConfigured ? "h-4 w-4 text-emerald-600" : "h-4 w-4 text-amber-600"} />All five test plan codes {mode.testPlansConfigured ? "configured" : "missing"}</div>
+              <div className="flex items-center gap-2 border border-glass-border p-3 text-sm"><CheckCircle2 className={mode.testPlansConfigured ? "h-4 w-4 text-emerald-600" : "h-4 w-4 text-amber-600"} />Existing Paystack plan codes {mode.testPlansConfigured ? "available" : "missing"}</div>
               <div className="flex items-center gap-2 border border-glass-border p-3 text-sm"><CheckCircle2 className={mode.testWebhookSecretConfigured ? "h-4 w-4 text-emerald-600" : "h-4 w-4 text-amber-600"} />Webhook signing configured</div>
               <div className="flex items-center gap-2 border border-glass-border p-3 text-sm"><ShieldCheck className="h-4 w-4 text-emerald-600" />Test payments isolated from live entitlements</div>
             </div>
@@ -93,7 +94,7 @@ export default function AdminBillingPage() {
       <Card>
         <CardHeader><CardTitle>How the switch works</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-sm leading-6 text-ink-muted">
-          <p>Test Mode sends new checkouts through the Paystack test secret key and test plan codes. Live Mode uses the live key and live plan codes.</p>
+          <p>Test Mode sends new checkouts through the Paystack test secret key. It reuses your existing Paystack plan codes by default; separate test plan-code overrides are optional if Paystack gives you different codes for Test Mode.</p>
           <p>Test and live transactions are tagged separately in the database. Test payments can be verified and recorded, but they do not change a customer's live MAX plan or grant live entitlements.</p>
           <p>Webhook signatures are checked against the matching test or live credentials. Keep the Paystack webhook configured for the corresponding environment.</p>
           <p className="font-medium text-ink">Switching modes affects new checkouts only. Existing transactions continue to be verified using the environment recorded when they were created.</p>
