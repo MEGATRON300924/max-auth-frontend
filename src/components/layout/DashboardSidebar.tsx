@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, User, ShieldCheck, KeyRound, Laptop, Database, Users, Mic2, Link2, Code2, Building2, ClipboardCheck, Activity, Megaphone, Bell } from "lucide-react";
+import { Home, User, ShieldCheck, KeyRound, Laptop, Database, Users, Mic2, Link2, Code2, Building2, ClipboardCheck, Activity, Megaphone, Bell, Settings } from "lucide-react";
 import { MaxLogo } from "./MaxLogo";
 import { useAuth } from "@/lib/auth/useAuth";
 import { apiClient } from "@/lib/api/client";
@@ -71,6 +71,7 @@ export function DashboardSidebar({ className }: { className?: string }) {
     ...(canManageKnowledgePanel ? [{ href: "/knowledge-panel", label: "Knowledge Panel", icon: Database }] : []),
   ];
   const visibleGroups = administrationItems.length ? [...groups, { label: "Administration", items: administrationItems }] : groups;
+  const settingsActive = pathname === "/settings" || pathname.startsWith("/settings/");
   return (
     <aside className={cn("flex h-full w-[250px] shrink-0 flex-col border-r border-glass-border bg-base", className)}>
       <div className="border-b border-glass-border px-5 pb-5 pt-6">
@@ -93,7 +94,14 @@ export function DashboardSidebar({ className }: { className?: string }) {
           </div>
         </div>)}
       </nav>
-      <div className="border-t border-glass-border px-5 py-4"><p className="text-[11px] leading-5 text-ink-faint">Identity & developer platform</p></div>
+      <div className="border-t border-glass-border px-3 py-3">
+        <Link href="/settings" aria-current={settingsActive ? "page" : undefined}
+          className={cn("flex min-h-10 items-center gap-3 border-l-2 px-3 text-[13px] font-medium transition-colors", settingsActive ? "border-ink bg-glass-hover text-ink" : "border-transparent text-ink-muted hover:bg-glass-hover hover:text-ink")}>
+          <Settings className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+          <span>Settings</span>
+        </Link>
+        <p className="px-3 pt-2 text-[11px] leading-5 text-ink-faint">Identity & developer platform</p>
+      </div>
     </aside>
   );
 }
