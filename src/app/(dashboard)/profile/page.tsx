@@ -143,7 +143,7 @@ export default function ProfilePage() {
                   <Loader2 className="h-6 w-6 animate-spin" />
                 </div>
               )}
-            </div>
+            </ProfileRing>
             <h3 className="mt-4 font-display text-base font-semibold text-ink">
               {user.displayName || user.username}
             </h3>
