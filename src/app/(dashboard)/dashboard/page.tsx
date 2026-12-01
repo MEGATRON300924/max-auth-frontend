@@ -22,6 +22,8 @@ const links = [
   { href: "/profile", label: "Personal info", description: "Your name, email and profile", icon: UserRound },
   { href: "/security", label: "Security", description: "Password, 2-step verification and more", icon: ShieldCheck },
   { href: "/devices", label: "Your devices", description: "Devices signed in to your account", icon: Smartphone },
+  { href: "/people-sharing", label: "People & sharing", description: "Family, people and sharing settings", icon: UserRound },
+  { href: "/subscription", label: "Payments & subscriptions", description: "Your plan, billing and renewal", icon: AppWindow },
   { href: "/connected-apps", label: "Connected apps", description: "Apps with access to your account", icon: AppWindow },
 ];
 
