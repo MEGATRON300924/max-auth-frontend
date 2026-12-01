@@ -1,5 +1,5 @@
 "use client";
-import type { SubscriptionTier } from "@/types/api";
+import type { SubscriptionTier } from "@/types/api";\nimport type { ReactNode } from "react";
 
 export const planIdentity: Record<SubscriptionTier, { label: string; icon: string; accent: string; paid: boolean }> = {
   FREE: { label: "Free", icon: "/plans/max-ai-logo.svg", accent: "#9299a5", paid: false },
@@ -23,9 +23,9 @@ export function PlanLabel({ tier, className = "" }: { tier: SubscriptionTier; cl
 }
 
 /** Single MAX-colour ring design; shown only for paid subscriptions. */
-export function ProfileRing({ tier, children, size = 48, className = "" }: { tier: SubscriptionTier; children: React.ReactNode; size?: number; className?: string }) {
+export function ProfileRing({ tier, children, size = 48, className = "" }: { tier: SubscriptionTier; children: ReactNode; size?: number; className?: string }) {
   const paid = planIdentity[tier]?.paid;
-  if (!paid) return <span className={`inline-flex rounded-full ${className}`}>{children}</span>;
+  if (!paid) return <span className={`inline-flex rounded-full ${className}`} style={{ width: size, height: size }}>{children}</span>;
   return <span className={`inline-flex rounded-full p-[2.5px] ${className}`} style={{ width: size, height: size, background: "conic-gradient(from 20deg, #4ca9ff, #8a68f5, #e65ec8, #25c8d7, #4ca9ff)" }}>
     <span className="flex h-full w-full rounded-full bg-base p-[2px]">{children}</span>
   </span>;
