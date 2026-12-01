@@ -6,6 +6,7 @@ import { ArrowRight, Check, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "@/lib/auth/useAuth";
 import { authApi, type OAuthAuthorizationRequest } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/ApiError";
+import { ProfileRing } from "@/components/subscription/PlanIdentity";
 
 const SCOPE_LABELS: Record<string, { title: string; description: string }> = {
   openid: { title: "Confirm your MAX identity", description: "Let this app know that your MAX account signed in." },
@@ -154,22 +155,24 @@ function AuthorizeContent() {
           </div>
 
           <div className="mt-6 flex items-center gap-3 rounded-2xl border border-[#e3e7ed] p-3 dark:border-[#373b44]">
-            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#e3e7ed] bg-[#edf3fc] dark:border-[#454a54] dark:bg-[#293342]">
-              {accountAvatarUrl ? (
-                <img
-                  src={accountAvatarUrl}
-                  alt="MAX account profile picture"
-                  className="h-full w-full object-cover"
-                  referrerPolicy="no-referrer"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = "/user.png";
-                  }}
-                />
-              ) : (
-                <div className="grid h-full w-full place-items-center text-[#3569b7] dark:text-[#9abcf6]"><UserRound className="h-5 w-5" /></div>
-              )}
-            </div>
+            <ProfileRing tier={user?.subscriptionTier ?? "FREE"} size={44} className="shrink-0">
+              <div className="h-full w-full overflow-hidden rounded-full bg-[#edf3fc] dark:bg-[#293342]">
+                {accountAvatarUrl ? (
+                  <img
+                    src={accountAvatarUrl}
+                    alt="MAX account profile picture"
+                    className="h-full w-full rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = "/user.png";
+                    }}
+                  />
+                ) : (
+                  <div className="grid h-full w-full place-items-center text-[#3569b7] dark:text-[#9abcf6]"><UserRound className="h-5 w-5" /></div>
+                )}
+              </div>
+            </ProfileRing>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{user?.displayName || user?.username || "Your MAX Account"}</p><p className="truncate text-xs text-[#667085] dark:text-[#a2a8b3]">{user?.email || "Signed-in account"}</p></div>
             <Check className="h-4 w-4 text-[#39845a]" />
           </div>
