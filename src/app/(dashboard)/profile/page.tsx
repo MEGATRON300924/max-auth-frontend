@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { User, Globe, Languages, Clock, Camera, Loader2 } from "lucide-react";
+import { User, Languages, Clock, Camera, Loader2 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -12,6 +12,7 @@ import { useToast } from "@/lib/hooks/useToast";
 import { profileApi } from "@/lib/api/profile";
 import { ApiError } from "@/lib/api/ApiError";
 import { getInitials } from "@/lib/utils/formatters";
+import { CountrySelect } from "@/components/profile/CountrySelect";
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -183,14 +184,7 @@ export default function ProfilePage() {
               />
               <Input label="Email" value={user.email} disabled hint="Email changes aren't supported yet." />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <Input
-                  label="Country"
-                  icon={<Globe className="h-4 w-4" />}
-                  placeholder="US"
-                  maxLength={2}
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value.toUpperCase())}
-                />
+                <CountrySelect value={country} onChange={setCountry} />
                 <Input
                   label="Language"
                   icon={<Languages className="h-4 w-4" />}
