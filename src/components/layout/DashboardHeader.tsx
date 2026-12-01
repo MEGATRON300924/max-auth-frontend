@@ -47,8 +47,10 @@ export function DashboardHeader() {
           <button aria-label="MAX apps" className="grid h-9 w-9 place-items-center border border-transparent text-ink-muted hover:border-glass-border hover:bg-glass-hover"><Grid3X3 className="h-4 w-4" /></button>
           <Dropdown trigger={
             <button aria-label={`Open account menu for ${displayName}`} className="ml-2 flex h-9 items-center gap-2 border border-glass-border bg-base-raised px-2">
-              <img src={profilePicture} alt="" onError={(event) => { event.currentTarget.src = "/user.png"; }}
-                className="h-6 w-6 border border-glass-border bg-base object-cover" referrerPolicy="no-referrer" />
+              <ProfileRing tier={user?.subscriptionTier ?? "FREE"} size={28}>
+                <img src={profilePicture} alt="" onError={(event) => { event.currentTarget.src = "/user.png"; }}
+                  className="h-full w-full rounded-full bg-base object-cover" referrerPolicy="no-referrer" />
+              </ProfileRing>
               <span className="hidden max-w-[130px] truncate text-xs font-medium text-ink sm:block">{displayName}</span>
             </button>
           }>
