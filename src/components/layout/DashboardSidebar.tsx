@@ -24,7 +24,7 @@ const groups: SidebarGroup[] = [
     { href: "/devices", label: "Your devices", iconSrc: "/devices-svgrepo-com%20(1).svg" },
     { href: "/privacy", label: "Data & privacy", iconSrc: "/privacy-dashboard-svgrepo-com.svg" },
     { href: "/connected-apps", label: "People & sharing", icon: Users },
-    { href: "/settings", label: "Payments & subscriptions", iconSrc: "/pay-svgrepo-com.svg" },
+    { href: "/subscription", label: "Plans & subscriptions", iconSrc: "/pay-svgrepo-com.svg" },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ] },
   { label: "MAX services", items: [

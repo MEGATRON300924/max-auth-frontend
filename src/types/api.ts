@@ -1,6 +1,7 @@
 // Mirrors src/database models exposed by MAX Auth backend (see backend/docs/API.md)
 
-export type SubscriptionTier = "FREE" | "PLUS" | "PRO" | "BUSINESS" | "ENTERPRISE";
+// Mirrors MAX Auth backend subscription tiers.
+export type SubscriptionTier = "FREE" | "STUDENT" | "PLUS" | "PRO" | "ULTRA" | "ONE" | "BUSINESS" | "ENTERPRISE";
 export type VerificationStatus = "UNVERIFIED" | "PENDING" | "VERIFIED";
 export type AccountStatus = "ACTIVE" | "SUSPENDED" | "BANNED" | "DELETED" | "DEACTIVATED" | "PENDING_PARENTAL_APPROVAL";
 export type OAuthApplicationType = "WEB" | "SPA" | "ANDROID" | "IOS" | "DESKTOP";
