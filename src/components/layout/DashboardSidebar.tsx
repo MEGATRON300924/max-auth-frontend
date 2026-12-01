@@ -23,7 +23,7 @@ const groups: SidebarGroup[] = [
     { href: "/passkeys", label: "Password & passkeys", icon: KeyRound },
     { href: "/devices", label: "Your devices", iconSrc: "/devices-svgrepo-com%20(1).svg" },
     { href: "/privacy", label: "Data & privacy", iconSrc: "/privacy-dashboard-svgrepo-com.svg" },
-    { href: "/connected-apps", label: "People & sharing", icon: Users },
+    { href: "/people-sharing", label: "People & sharing", icon: Users },
     { href: "/subscription", label: "Plans & subscriptions", iconSrc: "/pay-svgrepo-com.svg" },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ] },
