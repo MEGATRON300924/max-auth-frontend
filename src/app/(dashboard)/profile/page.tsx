@@ -12,7 +12,8 @@ import { useToast } from "@/lib/hooks/useToast";
 import { profileApi } from "@/lib/api/profile";
 import { ApiError } from "@/lib/api/ApiError";
 import { getInitials } from "@/lib/utils/formatters";
-import { CountrySelect } from "@/components/profile/CountrySelect";\nimport { ProfileRing } from "@/components/subscription/PlanIdentity";
+import { CountrySelect } from "@/components/profile/CountrySelect";
+import { ProfileRing } from "@/components/subscription/PlanIdentity";
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -125,7 +126,7 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardContent className="flex flex-col items-center py-8 text-center">
-            <div className="relative">
+            <ProfileRing tier={user.subscriptionTier} size={104} className="relative">
               <img
                 src={profilePicture}
                 alt="Your profile picture"
