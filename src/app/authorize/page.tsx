@@ -92,8 +92,7 @@ function AuthorizeContent() {
         clientId: trustedRequest.clientId,
         redirectUri: trustedRequest.redirectUri,
         scopes: trustedRequest.scopes.join(" "),
-        codeChallenge: trustedRequest.codeChallenge,
-        codeChallengeMethod: trustedRequest.codeChallengeMethod,
+        ...(trustedRequest.codeChallenge ? { codeChallenge: trustedRequest.codeChallenge, codeChallengeMethod: trustedRequest.codeChallengeMethod } : {}),
         state: trustedRequest.state,
         requestToken,
       });
