@@ -18,6 +18,8 @@ const permissionOptions: { id: OAuthPermission; title: string; description: stri
   { id: "profile:read", title: "Extended profile", description: "Read additional profile details and profile picture." },
   { id: "email:read", title: "Email verification", description: "Read email verification status." },
   { id: "memory:read", title: "MAX Memory", description: "Read memory data the user has explicitly approved." },
+  { id: "home:devices:read", title: "Read MAX Home devices", description: "Share the user's MAX Home device list and current states with Google Home." },
+  { id: "home:devices:control", title: "Control MAX Home devices", description: "Allow Google Home to send supported commands to devices in the user's MAX Home." },
   { id: "offline_access", title: "Stay signed in", description: "Use refresh tokens for longer sessions." },
 ];
 const appTypes = [
