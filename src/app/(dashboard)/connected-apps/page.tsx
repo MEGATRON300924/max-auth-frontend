@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Link2, RefreshCw, Shield, Unlink, Clock3, Music2 } from "lucide-react";
+import { CheckCircle2, Link2, RefreshCw, Shield, Unlink, Clock3, Music2, House } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -254,6 +254,32 @@ export default function ConnectedAppsPage() {
       <PageHeader title="Connected Apps" description="Control third-party services connected to your MAX Account." />
 
       <MaxHomeConnector />
+
+      <Card>
+        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#4285F4]/10 text-[#4285F4]">
+            <House className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-semibold text-ink">Google Home &amp; Assistant</p>
+              <Badge variant="neutral">In development</Badge>
+            </div>
+            <p className="mt-1 text-xs text-ink-faint">
+              Bring supported Google Home devices into MAX Home and let Google Assistant control supported MAX Home devices.
+              The two-way connection is being built; setup and connection status will appear here when Google's authorisation is ready.
+            </p>
+          </div>
+          <a
+            href="https://home.max-ai.name.ng"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex shrink-0 items-center justify-center rounded-full border border-border px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted"
+          >
+            Open MAX Home
+          </a>
+        </CardContent>
+      </Card>
 
       {notice && <div className="rounded-2xl border border-warning/20 bg-warning/5 p-4 text-sm text-ink-muted">{notice}</div>}
 
