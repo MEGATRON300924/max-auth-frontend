@@ -5,7 +5,7 @@ export type SubscriptionTier = "FREE" | "STUDENT" | "PLUS" | "PRO" | "ULTRA" | "
 export type VerificationStatus = "UNVERIFIED" | "PENDING" | "VERIFIED";
 export type AccountStatus = "ACTIVE" | "SUSPENDED" | "BANNED" | "DELETED" | "DEACTIVATED" | "PENDING_PARENTAL_APPROVAL";
 export type OAuthApplicationType = "WEB" | "SPA" | "ANDROID" | "IOS" | "DESKTOP";
-export type OAuthPermission = "openid" | "profile" | "email" | "offline_access" | "profile:read" | "email:read" | "account:read" | "identity:read" | "memory:read";
+export type OAuthPermission = "openid" | "profile" | "email" | "offline_access" | "profile:read" | "email:read" | "account:read" | "identity:read" | "memory:read" | "home:devices:read" | "home:devices:control";
 
 export interface MaxUser { id: string; username: string; fullName?: string | null; displayName: string | null; email: string; avatarUrl: string | null; country: string | null; language: string | null; timezone: string | null; subscriptionTier: SubscriptionTier; verificationStatus: VerificationStatus; status: AccountStatus; isAdmin: boolean; createdAt: string; updatedAt: string; }
 export interface AIProfile { id: string; userId: string; interests: string[] | null; preferences: Record<string, unknown> | null; languages: string[] | null; connectedServices: string[] | null; createdAt: string; updatedAt: string; }
