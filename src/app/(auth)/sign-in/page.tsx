@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth/useAuth";
 import { useToast } from "@/lib/hooks/useToast";
 import { ApiError } from "@/lib/api/ApiError";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { ProfileRing } from "@/components/subscription/PlanIdentity";
 
 const LAST_ACCOUNT_KEY = "max-auth:last-account";
 const ACCOUNTS_KEY = "max-auth:accounts";
@@ -54,7 +55,7 @@ function getClientName() {
 }
 
 export default function SignInPage() {
-  const { login, isAuthenticated } = useAuth();
+  const { login, logout, user, isLoading: isAuthLoading, isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const [step, setStep] = useState<SignInStep>("choose");
   const [identifier, setIdentifier] = useState("");
@@ -66,6 +67,7 @@ export default function SignInPage() {
   const [useRecoveryCode, setUseRecoveryCode] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
 
@@ -85,8 +87,6 @@ export default function SignInPage() {
       }
     } catch {}
   }, []);
-
-  useEffect(() => { if (isAuthenticated) window.location.assign(getDestination()); }, [isAuthenticated]);
 
   useEffect(() => {
     try {
@@ -130,8 +130,33 @@ export default function SignInPage() {
   const beginWithAccount = (account: string) => {
     setIdentifier(account); setRememberMe(true); setPassword(""); setMfaCode(""); setMfaRequired(false); setUseRecoveryCode(false); setError(null); setStep("credentials");
   };
-  const useAnotherAccount = () => {
-    setIdentifier(""); setRememberMe(false); setPassword(""); setMfaCode(""); setMfaRequired(false); setUseRecoveryCode(false); setError(null); setStep("credentials");
+  const useAnotherAccount = async () => {
+    setIsSwitchingAccount(true);
+    setError(null);
+    try {
+      await logout();
+      setIdentifier("");
+      setRememberMe(false);
+      setPassword("");
+      setMfaCode("");
+      setMfaRequired(false);
+      setUseRecoveryCode(false);
+      setStep("credentials");
+    } catch {
+      setError("We couldn't switch accounts right now. Please try again.");
+    } finally {
+      setIsSwitchingAccount(false);
+    }
+  };
+
+  const continueWithCurrentAccount = () => {
+    try { window.sessionStorage.removeItem(RETURN_TO_KEY); } catch {}
+    window.location.assign(getDestination());
+  };
+
+  const cancelReturningSignIn = () => {
+    try { window.sessionStorage.removeItem(RETURN_TO_KEY); } catch {}
+    window.location.assign("/dashboard");
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -180,6 +205,51 @@ export default function SignInPage() {
   const clientName = getClientName();
   const signInTitle = clientName ? "You’re about to sign in to:" : "Sign In With Your MAX Account";
   const signInDescription = clientName ? "Continue securely with your MAX Account." : "Use your MAX Account to continue to MAX services and apps.";
+
+  if (isAuthLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#050505] px-6 text-white" aria-busy="true">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+      </main>
+    );
+  }
+
+  if (isAuthenticated && user) {
+    const displayName = user.displayName || user.fullName || user.username || "MAX Account";
+    return (
+      <main className="flex min-h-screen w-full items-center justify-center bg-[#050505] px-5 py-10 text-white">
+        <section className="flex w-full max-w-[420px] flex-col items-center text-center">
+          <ProfileRing tier={user.subscriptionTier} size={136} className="mb-8">
+            <img
+              src={user.avatarUrl || "/user.png"}
+              alt={`${displayName}'s profile picture`}
+              referrerPolicy="no-referrer"
+              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/user.png"; }}
+              className="h-full w-full rounded-full object-cover"
+            />
+          </ProfileRing>
+          <p className="text-sm font-medium tracking-wide text-white/60">Welcome back</p>
+          <h1 className="mt-2 break-words text-3xl font-semibold tracking-tight text-white sm:text-4xl">{displayName}</h1>
+          <p className="mt-2 max-w-full break-all text-sm text-white/55">{user.email}</p>
+          {getClientName() && (
+            <p className="mt-5 text-sm text-white/70">Continue to <span className="font-semibold text-white">{getClientName()}</span></p>
+          )}
+          <div className="mt-9 flex w-full flex-col gap-3">
+            <button type="button" onClick={continueWithCurrentAccount} className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#2563eb] px-6 text-base font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]">
+              Continue
+            </button>
+            <button type="button" onClick={cancelReturningSignIn} className="flex h-12 w-full items-center justify-center rounded-full border border-white/20 bg-transparent px-6 text-sm font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+              Cancel
+            </button>
+          </div>
+          <button type="button" onClick={useAnotherAccount} disabled={isSwitchingAccount} className="mt-7 rounded-full px-3 py-2 text-sm text-white/55 underline decoration-white/25 underline-offset-4 transition hover:text-white disabled:cursor-wait disabled:opacity-50">
+            {isSwitchingAccount ? "Switching account…" : "Not you? Sign in with another account"}
+          </button>
+          {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen w-full max-w-none overflow-x-hidden bg-base px-3 py-5 text-ink sm:px-4 sm:py-10 lg:grid lg:grid-cols-[minmax(0,1fr)_44%] lg:p-0">
