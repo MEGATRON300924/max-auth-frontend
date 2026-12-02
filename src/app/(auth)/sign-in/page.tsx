@@ -150,8 +150,9 @@ export default function SignInPage() {
   };
 
   const continueWithCurrentAccount = () => {
+    const destination = getDestination();
     try { window.sessionStorage.removeItem(RETURN_TO_KEY); } catch {}
-    window.location.assign(getDestination());
+    window.location.assign(destination);
   };
 
   const cancelReturningSignIn = () => {
