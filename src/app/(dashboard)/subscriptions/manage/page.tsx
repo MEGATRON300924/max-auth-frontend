@@ -149,7 +149,9 @@ export default function ManageSubscriptionPage() {
   const usage = usageByTier[tier] ?? usageByTier.FREE;
   const hasCancellableSubscription = !!state?.subscription && ["ACTIVE", "PAST_DUE", "CANCEL_AT_PERIOD_END"].includes(state.subscription.status);
   const cancelledAtPeriodEnd = state?.subscription?.cancelAtPeriodEnd === true;
-  const currentPlan = plans.find((plan) => plan.code === tier) ?? state?.plan;
+  const currentPlan = state?.plan ?? plans.find((plan) => plan.code === tier);
+  const activeProvider = state?.subscription?.provider ?? provider;
+  const activeCurrency: Currency = state?.subscription?.provider === "PAYSTACK" ? "NGN" : state?.subscription?.provider === "AGENTAOS" ? "USD" : currency;
   const details = planDetails[tier] ?? planDetails.FREE;
 
   const cancel = async () => {
@@ -183,7 +185,7 @@ export default function ManageSubscriptionPage() {
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Your current plan</p>
                   <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink">{currentPlan?.name ?? `MAX ${identity.label}`}</h2>
-                  <p className="mt-1 text-sm text-ink-muted">{state.subscription ? `${money(currentPlan?.monthly[currency], currency)} / month · ${state.subscription.provider}` : tier === "ONE" ? "Permanent MAX One account entitlement" : "No active recurring subscription"}</p>
+                  <p className="mt-1 text-sm text-ink-muted">{state.subscription ? `${money(currentPlan?.monthly[activeCurrency], activeCurrency)} / month · ${activeProvider}` : tier === "ONE" ? "Permanent MAX One account entitlement" : "No active recurring subscription"}</p>
                 </div>
               </div>
               <div className="flex flex-col gap-2 md:items-end">
@@ -191,7 +193,7 @@ export default function ManageSubscriptionPage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-current" />{cancelledAtPeriodEnd ? "Cancels at period end" : state.subscription ? readableStatus(state.subscription.status) : "Active"}
                 </span>
                 {state.subscription?.currentPeriodEnd && <p className="text-xs text-ink-muted">{cancelledAtPeriodEnd ? "Access ends" : "Next billing date"}: {new Date(state.subscription.currentPeriodEnd).toLocaleDateString()}</p>}
-                <p className="text-xs text-ink-muted">{provider === "PAYSTACK" ? "Nigerian billing · Paystack · NGN" : "International billing · AgentOS · USD"}</p>
+                <p className="text-xs text-ink-muted">{activeProvider === "PAYSTACK" ? "Nigerian billing · Paystack · NGN" : "International billing · AgentOS · USD"}</p>
               </div>
             </CardContent>
           </Card>
