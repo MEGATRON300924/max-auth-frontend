@@ -183,7 +183,7 @@ export default function ManageSubscriptionPage() {
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Your current plan</p>
                   <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink">{currentPlan?.name ?? `MAX ${identity.label}`}</h2>
-                  <p className="mt-1 text-sm text-ink-muted">{state.subscription ? `${money(currentPlan?.monthly[currency], currency)} / month · ${state.subscription.provider}` : "Permanent MAX account entitlement"}</p>
+                  <p className="mt-1 text-sm text-ink-muted">{state.subscription ? `${money(currentPlan?.monthly[currency], currency)} / month · ${state.subscription.provider}` : tier === "ONE" ? "Permanent MAX One account entitlement" : "No active recurring subscription"}</p>
                 </div>
               </div>
               <div className="flex flex-col gap-2 md:items-end">
