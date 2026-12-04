@@ -16,6 +16,7 @@ type Application = {
   integrationName: string;
   websiteUrl: string;
   callbackUrl: string | null;
+  connectorBaseUrl: string | null;
   description: string;
   requestedScopes: string[];
   approvedScopes: string[];
@@ -179,7 +180,7 @@ export default function PartnerIntegrationsAdminPage() {
                 <p className="text-sm leading-6 text-ink-muted">{application.description}</p>
                 <div className="grid gap-3 rounded-xl bg-base p-4 sm:grid-cols-2">
                   <div><p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">OAuth callback</p><p className="mt-1 break-all text-sm text-ink">{application.callbackUrl || "Not supplied"}</p></div>
-                  <div><p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Business verification</p><p className="mt-1 text-sm text-ink">{application.business.verificationStatus}</p></div>
+                  <div><p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Partner connector</p><p className="mt-1 break-all text-sm text-ink">{application.connectorBaseUrl || "Not supplied"}</p></div><div><p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Business verification</p><p className="mt-1 text-sm text-ink">{application.business.verificationStatus}</p></div>
                 </div>
                 <div>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">{application.status === "PENDING" ? "Requested permissions — select what to approve" : "Approved permissions"}</p>
