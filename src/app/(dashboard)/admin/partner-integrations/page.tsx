@@ -98,7 +98,7 @@ export default function PartnerIntegrationsAdminPage() {
       ""
     );
     if (decision !== "APPROVE" && reviewNote === null) return;
-    if (decision !== "APPROVE" && !reviewNote.trim()) {
+    if (decision !== "APPROVE" && !(reviewNote || "").trim()) {
       showToast({ title: "A reason is required", description: "Add a short explanation before continuing.", variant: "error" });
       return;
     }
