@@ -66,6 +66,7 @@ export function DashboardSidebar({ className }: { className?: string }) {
       { href: "/admin/diagnostics", label: "MAX Diagnostics", icon: Activity },
       { href: "/admin/billing", label: "Billing & payments", icon: CreditCard },
       ...(user?.username?.toLowerCase() === "zionopaaje" ? [{ href: "/admin/beta", label: "Beta Testers", icon: Users }] : []),
+      ...(user?.username?.toLowerCase() === "zionopaaje" ? [{ href: "/admin/partner-integrations", label: "Partner integrations", icon: ShieldCheck }] : []),
       { href: "/admin/organisations", label: "Organisation review", icon: Building2 },
     ] : []),
     ...(canReviewSpotlight ? [{ href: "/spotlight-review", label: "Spotlight review", icon: ClipboardCheck }] : []),
