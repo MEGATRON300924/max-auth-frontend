@@ -149,8 +149,13 @@ export default function CreateAccountPage() {
       try {
         const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
         if (requestedReturnTo) {
-          const target = new URL(requestedReturnTo);
-          if (target.origin === "https://developers.max-ai.name.ng" && target.pathname === "/sign-in") {
+          const target = new URL(requestedReturnTo, window.location.origin);
+          if (target.origin === window.location.origin && target.pathname === "/authorize" && target.searchParams.has("request_token")) {
+            // Keep only the same-origin OAuth authorization continuation. The
+            // authorization endpoint still validates the request and client.
+            returnTo = `${target.pathname}${target.search}${target.hash}`;
+            window.localStorage.setItem("max-auth:post-verification-return-to", returnTo);
+          } else if (target.origin === "https://developers.max-ai.name.ng" && target.pathname === "/sign-in") {
             returnTo = `${target.origin}${target.pathname}?next=%2Fonboarding`;
           }
         }
