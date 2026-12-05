@@ -103,7 +103,7 @@ export default function SignInPage() {
     document.title = clientName ? `Sign in with ${clientName}` : "Sign In With Your MAX Account";
   }, []);
 
-  useEffect(() => {  useEffect(() => {
+  useEffect(() => {
     try {
       // Preserve the OAuth authorization page across password login, Google login,
       // refreshes, and route transitions. Do not overwrite a valid return path with null.
