@@ -38,7 +38,7 @@ export default function PasskeysPage() {
     try {
       if (!window.PublicKeyCredential || !navigator.credentials) throw new Error("This browser does not support passkeys. Try a current version of Chrome, Edge, Safari or Firefox.");
       const options = await passkeyApi.registrationOptions();
-      const response = await startRegistration({ optionsJSON: options as Parameters<typeof startRegistration>[0]["optionsJSON"] });
+      const response = await startRegistration({ optionsJSON: options as unknown as Parameters<typeof startRegistration>[0]["optionsJSON"] });
       await passkeyApi.verifyRegistration(response as unknown as Record<string, unknown>, label.trim() || undefined);
       setLabel("");
       await refresh();
