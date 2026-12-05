@@ -141,16 +141,16 @@ export default function SecurityPage() {
               </div>
               <div className="flex items-center gap-2"><Badge variant="success">Manage</Badge><ChevronRight className="h-4 w-4 text-ink-faint" /></div>
             </Link>
-            <div className="flex items-center justify-between rounded-xl border border-glass-border p-4">
+            <Link href="/passkeys" className="flex items-center justify-between rounded-xl border border-glass-border p-4 transition-colors hover:bg-glass-hover">
               <div className="flex items-center gap-3">
                 <Fingerprint className="h-4.5 w-4.5 text-ink-faint" />
                 <div>
                   <p className="text-sm font-medium text-ink">Passkeys</p>
-                  <p className="text-xs text-ink-faint">Sign in without a password</p>
+                  <p className="text-xs text-ink-faint">Register and manage passwordless sign-in</p>
                 </div>
               </div>
-              <Badge variant="neutral">Coming soon</Badge>
-            </div>
+              <div className="flex items-center gap-2"><Badge variant="success">Manage</Badge><ChevronRight className="h-4 w-4 text-ink-faint" /></div>
+            </Link>
             <div className="flex items-center justify-between rounded-xl border border-glass-border p-4">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-4.5 w-4.5 text-ink-faint" />
