@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, Lock, UserRound, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Lock, UserRound, ShieldCheck, Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { useAuth } from "@/lib/auth/useAuth";
@@ -55,7 +55,7 @@ function getClientName() {
 }
 
 export default function SignInPage() {
-  const { login, logout, user, isLoading: isAuthLoading, isAuthenticated } = useAuth();
+  const { login, passkeyLogin, logout, user, isLoading: isAuthLoading, isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const [step, setStep] = useState<SignInStep>("choose");
   const [identifier, setIdentifier] = useState("");
@@ -67,12 +67,37 @@ export default function SignInPage() {
   const [useRecoveryCode, setUseRecoveryCode] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isPasskeyLoading, setIsPasskeyLoading] = useState(false);
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
 
   useEffect(() => {
-    const clientName = getClientName();
+    const handlePasskeySignIn = async () => {
+    if (!identifier.trim()) {
+      setError("Enter your email or username first so MAX can find your passkeys.");
+      return;
+    }
+    setError(null);
+    setIsPasskeyLoading(true);
+    try {
+      await passkeyLogin(identifier.trim(), mfaRequired ? mfaCode.trim() : undefined);
+      const destination = getDestination();
+      try { window.sessionStorage.removeItem(RETURN_TO_KEY); } catch {}
+      showToast({ title: "Signed in with passkey", variant: "success" });
+      window.location.assign(destination);
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "MFA_REQUIRED") {
+        setMfaRequired(true);
+        setMfaCode("");
+        setError("Your account also requires its authenticator code. Enter it, then choose Continue with passkey again.");
+      } else {
+        setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Passkey sign-in failed.");
+      }
+    } finally { setIsPasskeyLoading(false); }
+  };
+
+  const clientName = getClientName();
     document.title = clientName ? `Sign in with ${clientName}` : "Sign In With Your MAX Account";
   }, []);
 
@@ -306,6 +331,10 @@ export default function SignInPage() {
                 <Button type="submit" size="lg" className="w-full" isLoading={isLoading}>{mfaRequired ? "Verify and sign in" : "Sign in"}</Button>
                 {mfaRequired && <div className="text-center"><button type="button" onClick={() => { setUseRecoveryCode((value) => !value); setMfaCode(""); setError(null); }} className="text-sm font-medium text-ink underline underline-offset-4 hover:underline ">{useRecoveryCode ? "Use authenticator app instead" : "Use a recovery code instead"}</button></div>}
               </form>
+              <div className="my-5 flex items-center gap-3 text-ink-faint"><div className="h-px flex-1 bg-glass-border" /><span className="text-xs">OR</span><div className="h-px flex-1 bg-glass-border" /></div>
+              <button type="button" onClick={handlePasskeySignIn} disabled={isPasskeyLoading || isLoading} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-glass-border bg-base-raised px-4 text-sm font-semibold text-ink transition hover:bg-glass-hover disabled:cursor-wait disabled:opacity-60">
+                <Fingerprint className="h-4 w-4" />{isPasskeyLoading ? "Waiting for your passkey…" : mfaRequired ? "Continue with passkey" : "Sign in with a passkey"}
+              </button>
               {mfaRequired && <p className="mt-5 text-center text-xs leading-5 text-ink-muted ">Your recovery codes are single-use. If you use one here, it will be consumed.</p>}
             </div>
           )}
