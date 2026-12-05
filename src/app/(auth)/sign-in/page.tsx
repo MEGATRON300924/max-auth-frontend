@@ -72,8 +72,7 @@ export default function SignInPage() {
   const [error, setError] = useState<string | null>(null);
 
 
-  useEffect(() => {
-    const handlePasskeySignIn = async () => {
+  const handlePasskeySignIn = async () => {
     if (!identifier.trim()) {
       setError("Enter your email or username first so MAX can find your passkeys.");
       return;
@@ -94,14 +93,17 @@ export default function SignInPage() {
       } else {
         setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Passkey sign-in failed.");
       }
-    } finally { setIsPasskeyLoading(false); }
+    } finally {
+      setIsPasskeyLoading(false);
+    }
   };
 
-  const clientName = getClientName();
+  useEffect(() => {
+    const clientName = getClientName();
     document.title = clientName ? `Sign in with ${clientName}` : "Sign In With Your MAX Account";
   }, []);
 
-  useEffect(() => {
+  useEffect(() => {  useEffect(() => {
     try {
       // Preserve the OAuth authorization page across password login, Google login,
       // refreshes, and route transitions. Do not overwrite a valid return path with null.
