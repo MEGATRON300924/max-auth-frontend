@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, XCircle, MailCheck } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ type Status = "verifying" | "sent" | "success" | "error";
 
 function VerifyEmailInner() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const token = searchParams.get("token");
   const isNewVerification = searchParams.get("sent") === "1";
   const developerReturnTo = (() => {
@@ -42,12 +43,30 @@ function VerifyEmailInner() {
     }
     authApi
       .verifyEmail(token)
-      .then(() => setStatus("success"))
+      .then(() => {
+        setStatus("success");
+        // Email links may open in a new tab, so read the continuation saved
+        // by registration from same-origin localStorage.
+        let destination: string | null = null;
+        try {
+          const saved = window.localStorage.getItem("max-auth:post-verification-return-to");
+          if (saved) {
+            const target = new URL(saved, window.location.origin);
+            if (target.origin === window.location.origin && target.pathname === "/authorize" && target.searchParams.has("request_token")) {
+              destination = `${target.pathname}${target.search}${target.hash}`;
+            }
+          }
+          window.localStorage.removeItem("max-auth:post-verification-return-to");
+        } catch {
+          destination = null;
+        }
+        if (destination) window.setTimeout(() => router.replace(destination!), 900);
+      })
       .catch((err) => {
         setStatus("error");
         setMessage(err instanceof ApiError ? err.message : "This link is invalid or has expired.");
       });
-  }, [token, isNewVerification]);
+  }, [token, isNewVerification, router]);
 
   if (status === "verifying") {
     return (
