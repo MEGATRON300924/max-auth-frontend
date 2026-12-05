@@ -1,7 +1,20 @@
 import { apiClient } from "./client";
 import type { AuditLogEntry, ConnectedAccount, OAuthClient, OAuthConsent, OAuthClientConfig, OAuthClientConfigUpdate, OAuthPermission } from "@/types/api";
 
-export const securityApi = { auditLogs() { return apiClient.get<{ logs: AuditLogEntry[] }>("/security/audit-logs"); } };
+export const securityApi = {
+  auditLogs() { return apiClient.get<{ logs: AuditLogEntry[] }>("/security/audit-logs"); },
+};
+export interface PasskeyRecord { id: string; deviceLabel: string | null; transports: string[]; createdAt: string; lastUsedAt: string | null; }
+export const passkeyApi = {
+  list() { return apiClient.get<{ passkeys: PasskeyRecord[] }>("/passkeys"); },
+  registrationOptions() { return apiClient.post<Record<string, unknown>>("/passkeys/registration/options", {}); },
+  verifyRegistration(response: Record<string, unknown>, label?: string) { return apiClient.post<{ verified: boolean }>("/passkeys/registration/verify", { response, label }); },
+  authenticationOptions(identifier: string) { return apiClient.post<Record<string, unknown>>("/passkeys/authentication/options", { identifier }, { skipAuth: true }); },
+  verifyAuthentication(identifier: string, response: Record<string, unknown>, mfaCode?: string) {
+    return apiClient.post<{ user: import("@/types/api").MaxUser; accessToken: string }>("/passkeys/authentication/verify", { identifier, response, ...(mfaCode ? { mfaCode } : {}) }, { skipAuth: true });
+  },
+  remove(id: string) { return apiClient.delete<{ message: string }>(`/passkeys/${encodeURIComponent(id)}`); },
+};
 export const connectedAccountsApi = {
   list() { return apiClient.get<{ accounts: ConnectedAccount[] }>("/connected-accounts"); },
   unlink(accountId: string) { return apiClient.delete<{ message: string }>(`/connected-accounts/${accountId}`); },
