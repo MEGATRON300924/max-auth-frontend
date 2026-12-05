@@ -204,6 +204,10 @@ export default function SignInPage() {
   };
 
   const clientName = getClientName();
+  const signupReturnTo = getDestination();
+  const createAccountHref = signupReturnTo !== "/dashboard"
+    ? `/create-account?returnTo=${encodeURIComponent(signupReturnTo)}`
+    : "/create-account";
   const signInTitle = clientName ? "You’re about to sign in to:" : "Sign In With Your MAX Account";
   const signInDescription = clientName ? "Continue securely with your MAX Account." : "Use your MAX Account to continue to MAX services and apps.";
 
@@ -283,7 +287,7 @@ export default function SignInPage() {
               </div>
               <div className="my-5 flex items-center gap-3 text-ink-faint sm:my-7"><div className="h-px flex-1 bg-glass-border" /><span className="text-xs text-ink-faint">OR</span><div className="h-px flex-1 bg-glass-border" /></div>
               <GoogleSignInButton />
-              <p className="mt-7 text-center text-sm text-ink-muted">Don&apos;t have a MAX Account? <Link href="/create-account" className="font-semibold text-ink underline underline-offset-4 hover:underline">Create one</Link></p>
+              <p className="mt-7 text-center text-sm text-ink-muted">Don&apos;t have a MAX Account? <Link href={createAccountHref} className="font-semibold text-ink underline underline-offset-4 hover:underline">Create one</Link></p>
             </div>
           ) : (
             <div className="mt-8">
