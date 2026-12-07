@@ -3,6 +3,14 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   allowedDevOrigins: ["192.168.0.222"],
+  async rewrites() {
+    return [
+      {
+        source: "/beta/:path*",
+        destination: "https://max-backend-z0ee.onrender.com/beta/:path*",
+      },
+    ];
+  },
   async headers() {
     return [
       {
