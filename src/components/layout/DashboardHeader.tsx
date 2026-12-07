@@ -8,6 +8,7 @@ import { ProfileRing } from "@/components/subscription/PlanIdentity";
 import { useToast } from "@/lib/hooks/useToast";
 import { Dropdown, DropdownItem } from "@/components/ui/Dropdown";
 import { DashboardSidebar } from "./DashboardSidebar";
+import { OrganisationSwitcher } from "./OrganisationSwitcher";
 
 export function DashboardHeader() {
   const { user, logout } = useAuth();
@@ -42,7 +43,8 @@ export function DashboardHeader() {
             className="h-9 w-full rounded-none border border-glass-border bg-base-raised pl-9 pr-4 text-sm text-ink outline-none placeholder:text-ink-faint focus:border-ink-muted focus:ring-0" />
         </div>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex min-w-0 items-center gap-1">
+          <OrganisationSwitcher />
           <button aria-label="Help" className="grid h-9 w-9 place-items-center border border-transparent text-ink-muted hover:border-glass-border hover:bg-glass-hover"><HelpCircle className="h-4 w-4" /></button>
           <button aria-label="MAX apps" className="grid h-9 w-9 place-items-center border border-transparent text-ink-muted hover:border-glass-border hover:bg-glass-hover"><Grid3X3 className="h-4 w-4" /></button>
           <Dropdown trigger={
