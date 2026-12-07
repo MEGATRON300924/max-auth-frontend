@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, ShieldCheck, Sparkles, UserRound, Layers3 } from "lucide-react";
+import { ArrowRight, ShieldCheck, UserRound, Layers3 } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/Button";
 
@@ -30,7 +30,7 @@ function RegistrationWelcomeContent() {
   return (
     <AuthCard
       title="Welcome to The MAX AI Ecosystem"
-      subtitle={clientName ? `You're about to create your MAX Account to continue to ${clientName}.` : "You're about to create your MAX Account. One account gives you access to MAX products and services, with a consistent identity across the ecosystem."}
+      subtitle="You're about to create your MAX Account. One account gives you access to MAX products and services, with a consistent identity across the ecosystem."
       footer={<><span>Already have a MAX Account? </span><Link href={safeReturnTo ? `/sign-in?returnTo=${encodeURIComponent(safeReturnTo)}` : "/sign-in"} className="font-medium text-brand-400 hover:text-brand-300">Sign in</Link></>}
     >
       <div className="mb-6 flex justify-center">
@@ -38,6 +38,7 @@ function RegistrationWelcomeContent() {
           <img src="/cloud-shield-icon.svg" alt="MAX Auth" className="h-full w-full object-contain" />
         </div>
       </div>
+      {clientName && <p className="mb-5 text-center text-sm text-ink-muted">You are signing up to continue to <span className="font-semibold text-ink">{clientName}</span>.</p>}
       <div className="space-y-3">
         <div className="flex items-start gap-3 rounded-2xl border border-glass-border bg-base-raised p-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-ink-muted"><UserRound className="h-4 w-4" /></div>
