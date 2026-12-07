@@ -17,18 +17,6 @@ function VerifyEmailInner() {
   const router = useRouter();
   const token = searchParams.get("token");
   const isNewVerification = searchParams.get("sent") === "1";
-  const developerReturnTo = (() => {
-    const value = searchParams.get("returnTo");
-    if (!value) return null;
-    try {
-      const target = new URL(value);
-      return target.origin === "https://developers.max-ai.name.ng" && target.pathname === "/sign-in" && target.searchParams.get("next") === "/onboarding"
-        ? target.toString()
-        : null;
-    } catch {
-      return null;
-    }
-  })();
   const [status, setStatus] = useState<Status>("verifying");
   const [message, setMessage] = useState("");
   const [isResending, setIsResending] = useState(false);
@@ -43,24 +31,14 @@ function VerifyEmailInner() {
     }
     authApi
       .verifyEmail(token)
-      .then(() => {
+      .then((result) => {
         setStatus("success");
-        // Email links may open in a new tab, so read the continuation saved
-        // by registration from same-origin localStorage.
-        let destination: string | null = null;
-        try {
-          const saved = window.localStorage.getItem("max-auth:post-verification-return-to");
-          if (saved) {
-            const target = new URL(saved, window.location.origin);
-            if (target.origin === window.location.origin && target.pathname === "/authorize" && target.searchParams.has("request_token")) {
-              destination = `${target.pathname}${target.search}${target.hash}`;
-            }
-          }
-          window.localStorage.removeItem("max-auth:post-verification-return-to");
-        } catch {
-          destination = null;
+        // The backend returns the verified, signed OAuth continuation stored
+        // alongside this one-time verification token. No browser storage is used.
+        if (result.oauthRequestToken) {
+          const destination = `/authorize?request_token=${encodeURIComponent(result.oauthRequestToken)}`;
+          window.setTimeout(() => router.replace(destination), 700);
         }
-        if (destination) window.setTimeout(() => router.replace(destination!), 900);
       })
       .catch((err) => {
         setStatus("error");
@@ -98,7 +76,7 @@ function VerifyEmailInner() {
               }
             }}>Resend verification email</Button>
             {resendMessage && <p role="status" className="text-sm leading-6 text-ink-muted">{resendMessage}</p>}
-            <Link href={developerReturnTo || "/dashboard"} className="block text-sm font-medium text-brand-400 hover:text-brand-300">{developerReturnTo ? "Return to Developer Platform" : "Continue to MAX"}</Link>
+            <Link href="/dashboard" className="block text-sm font-medium text-brand-400 hover:text-brand-300">Continue to MAX</Link>
           </div>
         </div>
       </AuthCard>

@@ -206,8 +206,8 @@ export default function SignInPage() {
   const clientName = getClientName();
   const signupReturnTo = getDestination();
   const createAccountHref = signupReturnTo !== "/dashboard"
-    ? `/create-account?returnTo=${encodeURIComponent(signupReturnTo)}`
-    : "/create-account";
+    ? `/register?returnTo=${encodeURIComponent(signupReturnTo)}`
+    : "/register";
   const signInTitle = clientName ? "You’re about to sign in to:" : "Sign In With Your MAX Account";
   const signInDescription = clientName ? "Continue securely with your MAX Account." : "Use your MAX Account to continue to MAX services and apps.";
 
