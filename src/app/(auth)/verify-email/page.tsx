@@ -76,7 +76,7 @@ function VerifyEmailInner() {
               }
             }}>Resend verification email</Button>
             {resendMessage && <p role="status" className="text-sm leading-6 text-ink-muted">{resendMessage}</p>}
-            <Link href="/dashboard" className="block text-sm font-medium text-brand-400 hover:text-brand-300">"Continue to MAX"</Link>
+            <Link href="/dashboard" className="block text-sm font-medium text-brand-400 hover:text-brand-300">Continue to MAX</Link>
           </div>
         </div>
       </AuthCard>
