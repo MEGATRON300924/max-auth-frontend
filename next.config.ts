@@ -7,7 +7,7 @@ const nextConfig = {
     return [
       {
         source: "/beta/:path*",
-        destination: "https://max-backend-z0ee.onrender.com/beta/:path*",
+        destination: "https://max-backend-z0ee.onrender.com/api/v1/:path*",
       },
     ];
   },
