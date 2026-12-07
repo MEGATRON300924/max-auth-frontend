@@ -19,6 +19,19 @@ const LAST_ACCOUNT_KEY = "max-auth:last-account";
 const ACCOUNTS_KEY = "max-auth:accounts";
 const STEP_COUNT = 6;
 
+function getOAuthRequestToken(): string | null {
+  try {
+    const value = new URLSearchParams(window.location.search).get("returnTo");
+    if (!value) return null;
+    const target = new URL(value, window.location.origin);
+    if (target.origin !== window.location.origin || target.pathname !== "/authorize") return null;
+    const token = target.searchParams.get("request_token");
+    return token && token.length <= 8192 ? token : null;
+  } catch {
+    return null;
+  }
+}
+
 function calculateAge(dateOfBirth: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth);
   if (!match) return null;
@@ -126,6 +139,7 @@ export default function CreateAccountPage() {
         country,
         ...(ageGroup !== "AGE_18_PLUS" ? { parentEmail: parentEmail.trim() } : {}),
         rememberMe,
+        ...(ageGroup === "AGE_18_PLUS" && getOAuthRequestToken() ? { oauthRequestToken: getOAuthRequestToken()! } : {}),
       });
       if (rememberMe) {
         try {
@@ -145,24 +159,9 @@ export default function CreateAccountPage() {
         router.push("/parental-approval/pending");
         return;
       }
-      let returnTo = "";
-      try {
-        const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo");
-        if (requestedReturnTo) {
-          const target = new URL(requestedReturnTo, window.location.origin);
-          if (target.origin === window.location.origin && target.pathname === "/authorize" && target.searchParams.has("request_token")) {
-            // Keep only the same-origin OAuth authorization continuation. The
-            // authorization endpoint still validates the request and client.
-            returnTo = `${target.pathname}${target.search}${target.hash}`;
-            window.localStorage.setItem("max-auth:post-verification-return-to", returnTo);
-          } else if (target.origin === "https://developers.max-ai.name.ng" && target.pathname === "/sign-in") {
-            returnTo = `${target.origin}${target.pathname}?next=%2Fonboarding`;
-          }
-        }
-      } catch {
-        // Ignore untrusted or malformed return URLs.
-      }
-      router.push(`/verify-email?sent=1${returnTo ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}`);
+      // The OAuth continuation is stored with the server-side verification token.
+      // This keeps the handoff working when the email opens on another device.
+      router.push("/verify-email?sent=1");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     } finally {
