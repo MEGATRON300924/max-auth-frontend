@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   creator: "Zion Opaaje",
   publisher: "The Tron Forge Limited",
   alternates: { canonical: "https://auth.max-ai.name.ng" },
-  icons: { icon: "/max_auth.jpg", shortcut: "/max_auth.jpg", apple: "/max_auth.jpg" },
+  icons: { icon: [{ url: "/cloud-shield-icon.svg", type: "image/svg+xml" }], shortcut: "/cloud-shield-icon.svg", apple: "/favicon.png" },
   openGraph: {
     title: "MAX Auth - Your MAX AI Account",
     description: "One secure identity for The MAX AI Ecosystem.",
@@ -42,7 +42,7 @@ function StructuredData() {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", name: "The Tron Forge Limited", url: "https://max-ai.name.ng", logo: "https://auth.max-ai.name.ng/max_auth.jpg" },
+      { "@type": "Organization", name: "The Tron Forge Limited", url: "https://max-ai.name.ng", logo: "https://auth.max-ai.name.ng/cloud-shield-icon.svg" },
       { "@type": "SoftwareApplication", name: "MAX Auth", applicationCategory: "SecurityApplication", operatingSystem: "Web", url: "https://auth.max-ai.name.ng", description: "MAX Auth provides secure identity management for The MAX AI Ecosystem.", creator: { "@type": "Organization", name: "The Tron Forge Limited" } },
     ],
   };
