@@ -96,9 +96,21 @@ export function OrganisationSwitcher() {
     Promise.all([
       apiClient.get<OrganisationContext>("/businesses/context"),
       loadSchoolMemberships(),
-    ]).then(([organisationContext, memberships]) => {
+    ]).then(async ([organisationContext, memberships]) => {
       if (!active) return;
-      setContext(organisationContext);
+      let resolvedContext = organisationContext;
+      if (!resolvedContext.activeOrganisationId) {
+        const firstActive = resolvedContext.organisations.find(
+          (organisation) => organisation.membership.isActive && organisation.status === "ACTIVE",
+        );
+        if (firstActive) {
+          resolvedContext = await apiClient.get<OrganisationContext>(
+            `/businesses/context?activeOrganisationId=${encodeURIComponent(firstActive.id)}`,
+          );
+        }
+      }
+      if (!active) return;
+      setContext(resolvedContext);
       setSchoolMemberships(memberships);
     }).catch(() => {
       if (active) setContext(null);
@@ -110,9 +122,7 @@ export function OrganisationSwitcher() {
   }, [isAuthenticated]);
 
   const selected = useMemo(
-    () => context?.organisations.find((organisation) => organisation.id === context.activeOrganisationId)
-      ?? context?.organisations[0]
-      ?? null,
+    () => context?.organisations.find((organisation) => organisation.id === context.activeOrganisationId) ?? null,
     [context],
   );
 
@@ -166,7 +176,7 @@ export function OrganisationSwitcher() {
       <div className="px-3 pb-2 pt-2">
         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">Your organisations</p>
       </div>
-      {context?.organisations.map((organisation) => {
+      {context?.organisations.filter((organisation) => organisation.membership.isActive && organisation.status === "ACTIVE").map((organisation) => {
         const isActive = organisation.id === selected?.id;
         const school = organisation.organisationType === "EDUCATION"
           ? schoolMemberships.find((membership) => membership.school.organisation?.id === organisation.id)
