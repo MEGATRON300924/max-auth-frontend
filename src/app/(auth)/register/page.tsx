@@ -16,7 +16,7 @@ function RegistrationWelcomeContent() {
   if (returnTo) {
     try {
       const target = new URL(returnTo, "https://auth.max-ai.name.ng");
-      if (target.origin === window.location.origin && target.pathname === "/authorize" && target.searchParams.has("request_token")) {
+      if (target.origin === "https://auth.max-ai.name.ng" && target.pathname === "/authorize" && target.searchParams.has("request_token")) {
         safeReturnTo = `${target.pathname}${target.search}`;
         clientName = target.searchParams.get("client_name");
       }
