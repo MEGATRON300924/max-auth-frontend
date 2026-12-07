@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Building2, ChevronDown, Loader2 } from "lucide-react";
 import { Dropdown, DropdownItem } from "@/components/ui/Dropdown";
 import { useAuth } from "@/lib/auth/useAuth";
+import { useToast } from "@/lib/hooks/useToast";
 import { apiClient } from "@/lib/api/client";
 import { tokenStore } from "@/lib/api/tokenStore";
 
@@ -71,6 +72,7 @@ async function loadSchoolMemberships(): Promise<SchoolMembership[]> {
 
 export function OrganisationSwitcher() {
   const { isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const [context, setContext] = useState<OrganisationContext | null>(null);
   const [schoolMemberships, setSchoolMemberships] = useState<SchoolMembership[]>([]);
   const [loading, setLoading] = useState(false);
@@ -142,6 +144,12 @@ export function OrganisationSwitcher() {
     setSwitching(true);
     try {
       await loadContext(organisation.id);
+    } catch (error) {
+      showToast({
+        title: "Couldn't switch organisation",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "error",
+      });
     } finally {
       setSwitching(false);
     }
