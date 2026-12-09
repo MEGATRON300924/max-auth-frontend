@@ -22,6 +22,7 @@ export default function BroadcastCentrePage() {
   const [history,setHistory] = useState<Broadcast[]>([]);
   const [loading,setLoading] = useState(true);
   const [sending,setSending] = useState(false);
+  const [idempotencyKey,setIdempotencyKey] = useState("");
   const load = useCallback(async () => { setLoading(true); try { const result = await apiClient.get<{broadcasts:Broadcast[]}>("/admin/broadcasts"); setHistory(result.broadcasts); } catch(e) { showToast({title:"Unable to load broadcast history",description:e instanceof Error?e.message:"Try again.",variant:"error"}); } finally { setLoading(false); } },[showToast]);
   useEffect(() => { if(!isLoading && !user?.isAdmin) router.replace("/dashboard"); },[isLoading,user,router]);
   useEffect(() => { if(user?.isAdmin) void load(); },[user?.isAdmin,load]);
@@ -31,11 +32,13 @@ export default function BroadcastCentrePage() {
     if(audience==="SELECTED" && (!recipients.length || recipients.length>500)) { showToast({title:"Check recipient usernames",description:"Enter between 1 and 500 usernames.",variant:"error"}); return; }
     const summary = audience==="ALL" ? "all active MAX users" : audience==="NEWSLETTER" ? "all active Newsletter subscribers" : `${recipients.length} selected user(s)`;
     if(!window.confirm(`Send this announcement to ${summary}? This will create the appropriate recipient records and attempt email delivery.`)) return;
+    const requestKey = idempotencyKey || window.crypto.randomUUID();
+    setIdempotencyKey(requestKey);
     setSending(true);
     try {
-      const result = await apiClient.post<{broadcast:{recipientCount:number;emailSent:number;emailFailed:number}}>("/admin/broadcasts",{title,body,audience,usernames:audience==="SELECTED"?recipients:undefined});
+      const result = await apiClient.post<{broadcast:{recipientCount:number;emailSent:number;emailFailed:number;alreadyProcessed?:boolean}}>("/admin/broadcasts",{title,body,audience,idempotencyKey:requestKey,usernames:audience==="SELECTED"?recipients:undefined});
       showToast({title:"Broadcast sent",description:`In-app notifications created for ${result.broadcast.recipientCount} users. Email sent: ${result.broadcast.emailSent}; failed: ${result.broadcast.emailFailed}.`,variant:"success"});
-      setTitle("");setBody("");setUsernames("");await load();
+      setTitle("");setBody("");setUsernames("");setIdempotencyKey("");await load();
     } catch(e) { showToast({title:"Broadcast was not sent",description:e instanceof Error?e.message:"Check recipients and try again.",variant:"error"}); }
     finally { setSending(false); }
   };
