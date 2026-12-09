@@ -553,3 +553,10 @@ Replace MAX Auth's old page logo and browser icon with the official `public/max_
 - Added route-specific metadata at `src/app/(dashboard)/connected-apps/layout.tsx` for `https://api.max-ai.name.ng/connected-apps`, using the absolute preview image URL `https://api.max-ai.name.ng/max_connected_preview.png`.
 - Connected Apps metadata includes a dedicated title, description, canonical URL, Open Graph image and Twitter large-image card. The route layout wrapper preserves the existing client page implementation.
 - Pending: run Vercel/GitHub CI and verify social crawler metadata on both the default MAX Auth page and Connected Apps URL. Social platforms may cache old previews; refresh their URL debugger/cache after deployment if needed.
+
+
+## MAX AI Ecosystem Newsletter / Waitlist dashboard — 2026-12-09
+- Extended the existing Broadcast Centre with a distinct Newsletter audience. It does not target normal MAX Auth users and does not create in-app account notifications.
+- Added a Newsletter subscribers dashboard at `/admin/newsletter` with total/active/unsubscribed counts, email search, status filter, subscription date and source.
+- Added a direct link from Broadcast Centre to the subscriber directory.
+- Status: implementation is on feature branch and awaiting CI/PR review. Production UI is not live until merged and deployed.
