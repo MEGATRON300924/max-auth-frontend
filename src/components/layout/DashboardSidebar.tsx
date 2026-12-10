@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, User, ShieldCheck, KeyRound, Laptop, Database, Users, Mic2, Link2, Code2, Building2, ClipboardCheck, Activity, Megaphone, Bell, Settings, CreditCard } from "lucide-react";
+import { Home, User, ShieldCheck, KeyRound, Laptop, Database, Users, Mic2, Link2, Code2, Building2, ClipboardCheck, Activity, Megaphone, Bell, Settings, CreditCard, Gift } from "lucide-react";
 import { MaxLogo } from "./MaxLogo";
 import { useAuth } from "@/lib/auth/useAuth";
 import { apiClient } from "@/lib/api/client";
@@ -65,6 +65,7 @@ export function DashboardSidebar({ className }: { className?: string }) {
       { href: "/admin/broadcasts", label: "Broadcast centre", icon: Megaphone },
       { href: "/admin/diagnostics", label: "MAX Diagnostics", icon: Activity },
       { href: "/admin/billing", label: "Billing & payments", icon: CreditCard },
+      { href: "/admin/plan-grants", label: "Grant a MAX plan", icon: Gift },
       ...(user?.username?.toLowerCase() === "zionopaaje" ? [{ href: "/admin/beta", label: "Beta Testers", icon: Users }] : []),
       ...(user?.username?.toLowerCase() === "zionopaaje" ? [{ href: "/admin/partner-integrations", label: "Partner integrations", icon: ShieldCheck }] : []),
       { href: "/admin/organisations", label: "Organisation review", icon: Building2 },
