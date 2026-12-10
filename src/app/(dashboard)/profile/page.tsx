@@ -27,6 +27,7 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [showRegionChangeNotice, setShowRegionChangeNotice] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -98,13 +99,14 @@ export default function ProfilePage() {
     e.preventDefault();
     setIsSaving(true);
     try {
-      await profileApi.update({
+      const result = await profileApi.update({
         displayName: displayName || undefined,
         country: country || undefined,
         language: language || undefined,
         timezone: timezone || undefined,
       });
       await refreshUser();
+      if (result.regionChange?.changed) setShowRegionChangeNotice(true);
       showToast({ title: "Profile updated", variant: "success" });
     } catch (err) {
       showToast({
@@ -121,6 +123,18 @@ export default function ProfilePage() {
 
   return (
     <div>
+      {showRegionChangeNotice && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="region-change-title" className="w-full max-w-md border border-glass-border bg-base p-6 shadow-2xl">
+            <div className="mb-4 inline-flex items-center rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 text-xs font-semibold text-brand-500">Updated</div>
+            <h2 id="region-change-title" className="text-lg font-semibold text-ink">Your country has been updated.</h2>
+            <p className="mt-3 text-sm leading-6 text-ink-muted">Your country preference has been successfully changed. For this change to take effect across the MAX Ecosystem, you may need to stay in the same region for the next 6 months.</p>
+            <div className="mt-6 flex justify-end">
+              <Button onClick={() => setShowRegionChangeNotice(false)}>Got it</Button>
+            </div>
+          </section>
+        </div>
+      )}
       <PageHeader title="Profile" description="How you appear across every MAX product." />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
