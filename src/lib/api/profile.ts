@@ -24,7 +24,16 @@ export const profileApi = {
     language?: string;
     timezone?: string;
   }) {
-    return apiClient.patch<{ user: MaxUser }>("/profile", data);
+    return apiClient.patch<{
+      user: MaxUser;
+      regionChange?: {
+        changed: boolean;
+        previousCountry: string | null;
+        country: string;
+        regionalPricingEligibleAt: string | null;
+        countryChangeAllowedAt: string | null;
+      } | null;
+    }>("/profile", data);
   },
 
   getAIProfile() {
