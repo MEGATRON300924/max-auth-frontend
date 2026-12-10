@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BadgeCheck, Clock3, Gift, LoaderCircle, RefreshCw, Search, ShieldCheck, XCircle } from "lucide-react";
+import { AlertTriangle, Clock3, Gift, LoaderCircle, RefreshCw, Search, ShieldCheck, XCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth/useAuth";
 import { apiClient } from "@/lib/api/client";
 import { PageHeader } from "@/components/dashboard/PageHeader";
@@ -140,7 +140,7 @@ export default function AdminPlanGrantsPage() {
         ...(expiresAt ? { expiresAt } : {}),
         ...(reason.trim() ? { reason: reason.trim() } : {}),
       });
-      showToast({ title: "MAX plan granted", description: `@ ${selectedUser.username} now has a complimentary ${planOptions.find((p) => p.value === tier)?.label} entitlement.`.replace("@ ", "@"), variant: "success" });
+      showToast({ title: "MAX plan granted", description: `@${selectedUser.username} now has a complimentary ${planOptions.find((p) => p.value === tier)?.label} entitlement.`, variant: "success" });
       setExpiry("");
       setReason("");
       await loadGrants(selectedUser);
