@@ -37,7 +37,7 @@ Do not add MAX_CODE to SubscriptionTier or use PlanIcon as if it were a base mem
 
 ## Allowance display
 
-Standalone and add-on have different usage allowances. Render the effective allowance returned by MAX Auth. Do not hardcode numeric quotas in the frontend. Max One's allowance must also come from the API.
+Monthly usage allowances approved: Add-on 100 requests, standalone 500 requests, and Max One included 1,000 requests. Render the effective allowance returned by MAX Auth; do not hardcode quotas in the frontend. Show used, remaining, purchase source and period reset date.
 
 ## Upgrade / restriction card
 
