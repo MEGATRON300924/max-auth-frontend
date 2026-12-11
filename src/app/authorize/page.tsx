@@ -11,12 +11,15 @@ import { ProfileRing } from "@/components/subscription/PlanIdentity";
 const SCOPE_LABELS: Record<string, { title: string; description: string }> = {
   openid: { title: "Confirm your MAX identity", description: "Let this app know that your MAX account signed in." },
   profile: { title: "Basic profile", description: "Share your MAX display name and username." },
-  "profile:read": { title: "Read your profile", description: "Allow this app to read your MAX profile details." },
+  "profile:read": { title: "Read your profile", description: "Allow this app to read the profile details stored in your MAX Account." },
+  "profile:write": { title: "Update your MAX profile", description: "Allow this app to change the supported profile details stored in your MAX Account." },
   email: { title: "Email address", description: "Share the email address associated with your MAX account." },
   "email:read": { title: "Read your email", description: "Allow this app to read your MAX account email address." },
   "account:read": { title: "Account information", description: "Read basic information about your MAX account." },
   "identity:read": { title: "MAX identity", description: "Read your MAX account identifier." },
-  "memory:read": { title: "MAX Memory", description: "Read the MAX Memory information you have authorized." },
+  "memory:read": { title: "Read MAX Memory", description: "Allow this app to read the MAX Memory information made available to it." },
+  "memory:write": { title: "Update MAX Memory", description: "Allow this app to add, update or remove supported information in your MAX Memory." },
+  "connected-apps:read": { title: "Use your connected services", description: "Allow this app to use supported third-party services linked to your MAX Account. The data and actions available depend on each provider connection and the permissions you granted that provider." },
   "home:devices:read": { title: "Read your MAX Home devices", description: "Share your device list and current device states with Google so it can show your devices in Google Home." },
   "home:devices:control": { title: "Control your MAX Home devices", description: "Allow Google to send supported device commands to your MAX Home. Commands are subject to your household permissions." },
   "developer:manage": { title: "Manage your developer applications", description: "Create and manage OAuth applications owned by your MAX Account in MAX for Developers." },
@@ -193,6 +196,12 @@ function AuthorizeContent() {
 
           {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{error}</div>}
 
+          {trustedRequest.scopes.includes("connected-apps:read") && (
+            <div role="note" className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+              <p className="font-semibold">Connected-service access</p>
+              <p className="mt-1">This app may interact with services you have linked to MAX. Depending on the provider permissions you granted and the features you use, this can include reading provider data or performing actions such as sending messages, changing files or deleting content. The list above describes the MAX permission requested; each provider's own authorization and permissions also apply.</p>
+            </div>
+          )}
           <p className="mt-5 text-xs leading-5 text-[#667085] dark:text-[#a2a8b3]">Only continue if you recognize this site and trust it with the permissions listed above. You can revoke app access later in your MAX Account settings.</p>
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button type="button" onClick={() => router.push("/dashboard")} className="inline-flex h-12 items-center justify-center rounded-full border border-[#d7dce4] px-5 text-sm font-semibold transition hover:bg-[#f7f8fa] dark:border-[#454a54] dark:hover:bg-[#2b2f36]">Cancel</button>
