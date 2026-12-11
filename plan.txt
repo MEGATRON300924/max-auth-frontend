@@ -560,3 +560,9 @@ Replace MAX Auth's old page logo and browser icon with the official `public/max_
 - Added a Newsletter subscribers dashboard at `/admin/newsletter` with total/active/unsubscribed counts, email search, status filter, subscription date and source.
 - Added a direct link from Broadcast Centre to the subscriber directory.
 - Status: implementation is on feature branch and awaiting CI/PR review. Production UI is not live until merged and deployed.
+
+
+## 2026-12-11 — Connected-account OAuth browser binding (companion to backend PR #100)
+- Confirmed the shared MAX Auth API client sends credentialed requests using credentials: include. This is required so the browser accepts the state-specific HttpOnly cookie set by auth.max-ai.name.ng when a connected-account flow starts.
+- Documented the credential requirement beside connectedAccountsApi methods to prevent a future refactor from removing it. No UI, OAuth client ID, redirect URI, or provider scope changed.
+- Frontend PR #62 is open. GitHub CI run 48734156405 passed the Next.js production build and dependency gates; Vercel preview deployment is READY. No production deployment or live browser OAuth test has been performed.
