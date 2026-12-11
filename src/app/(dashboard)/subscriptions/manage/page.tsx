@@ -29,6 +29,8 @@ type SubscriptionState = {
   } | null;
 };
 type PlansResponse = { country: string | null; currency: Currency; provider: "PAYSTACK" | "AGENTAOS"; plans: Plan[] };
+type MaxCodeUsage = { enabled: boolean; source: "MAX_ONE_INCLUDED" | "STANDALONE" | "ADDON" | null; allowance: number; used: number; remaining: number; periodStart: string; periodEnd: string };
+type MaxCodeCatalog = { country: string; currency: Currency; usage: MaxCodeUsage; maxOneIncluded: boolean; activeSubscription: { purchaseSource: "STANDALONE" | "ADDON"; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean; checkoutUrl: string | null; provider: string; amountMinor: number; currency: Currency } | null };
 
 const planDetails: Record<SubscriptionTier, { intro: string; benefits: { title: string; summary: string; details: string[] }[] }> = {
   FREE: {
@@ -109,6 +111,8 @@ export default function ManageSubscriptionPage() {
   const { showToast } = useToast();
   const [state, setState] = useState<SubscriptionState | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [maxCodeCatalog, setMaxCodeCatalog] = useState<MaxCodeCatalog | null>(null);
+  const [maxCodeCanceling, setMaxCodeCanceling] = useState(false);
   const [currency, setCurrency] = useState<Currency>(user?.country?.toUpperCase() === "NG" ? "NGN" : "USD");
   const [provider, setProvider] = useState<"PAYSTACK" | "AGENTAOS">(user?.country?.toUpperCase() === "NG" ? "PAYSTACK" : "AGENTAOS");
   const [loading, setLoading] = useState(true);
@@ -117,14 +121,16 @@ export default function ManageSubscriptionPage() {
   const [expanded, setExpanded] = useState<string[]>([]);
 
   const refresh = useCallback(async () => {
-    const [me, catalogue] = await Promise.all([
+    const [me, catalogue, maxCode] = await Promise.all([
       apiClient.get<SubscriptionState>("/subscriptions/me"),
       apiClient.get<PlansResponse>("/subscriptions/plans"),
+      apiClient.get<MaxCodeCatalog>("/subscriptions/max-code/catalog").catch(() => null),
     ]);
     setState(me);
     setPlans(catalogue.plans);
     setCurrency(catalogue.currency);
     setProvider(catalogue.provider);
+    setMaxCodeCatalog(maxCode);
   }, []);
 
   useEffect(() => {
@@ -132,12 +138,14 @@ export default function ManageSubscriptionPage() {
     Promise.all([
       apiClient.get<SubscriptionState>("/subscriptions/me"),
       apiClient.get<PlansResponse>("/subscriptions/plans"),
-    ]).then(([me, catalogue]) => {
+      apiClient.get<MaxCodeCatalog>("/subscriptions/max-code/catalog"),
+    ]).then(([me, catalogue, maxCode]) => {
       if (!active) return;
       setState(me);
       setPlans(catalogue.plans);
       setCurrency(catalogue.currency);
       setProvider(catalogue.provider);
+      setMaxCodeCatalog(maxCode);
     }).catch((error) => {
       if (active) showToast({ title: "Couldn't load your subscription", description: error instanceof Error ? error.message : "Please try again.", variant: "error" });
     }).finally(() => { if (active) setLoading(false); });
@@ -153,6 +161,27 @@ export default function ManageSubscriptionPage() {
   const activeProvider = state?.subscription?.provider ?? provider;
   const activeCurrency: Currency = state?.subscription?.provider === "PAYSTACK" ? "NGN" : state?.subscription?.provider === "AGENTAOS" ? "USD" : currency;
   const details = planDetails[tier] ?? planDetails.FREE;
+
+  const cancelMaxCode = async () => {
+    if (!window.confirm("Cancel your Max Code subscription? Your access remains active until the current paid period ends.")) return;
+    setMaxCodeCanceling(true);
+    try {
+      await apiClient.post("/subscriptions/max-code/cancel", {});
+      const catalogue = await apiClient.get<MaxCodeCatalog>("/subscriptions/max-code/catalog");
+      setMaxCodeCatalog(catalogue);
+      showToast({
+        title: "Max Code cancellation scheduled",
+        description: catalogue.activeSubscription?.currentPeriodEnd
+          ? "Access remains active until " + new Date(catalogue.activeSubscription.currentPeriodEnd).toLocaleDateString() + "."
+          : "Your Max Code subscription will not renew.",
+        variant: "success",
+      });
+    } catch (error) {
+      showToast({ title: "Unable to cancel Max Code", description: error instanceof Error ? error.message : "Please try again later.", variant: "error" });
+    } finally {
+      setMaxCodeCanceling(false);
+    }
+  };
 
   const cancel = async () => {
     setCanceling(true);
@@ -222,6 +251,32 @@ export default function ManageSubscriptionPage() {
                   ["Uploads", usage.uploads], ["Max file size", usage.file], ["Active projects", usage.projects],
                 ].map(([label, value]) => <div key={label} className="border border-glass-border bg-base p-3"><p className="text-[11px] text-ink-muted">{label}</p><p className="mt-1 text-sm font-semibold text-ink">{value}</p></div>)}
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="space-y-4 py-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 className="font-semibold text-ink">Max Code subscription</h2><p className="mt-1 text-sm text-ink-muted">A separate coding allowance managed by MAX Auth.</p></div>
+                <span className="text-xs font-semibold text-ink-muted">{maxCodeCatalog?.maxOneIncluded ? "Included with MAX One" : maxCodeCatalog?.activeSubscription?.status === "PENDING" ? "Payment pending" : maxCodeCatalog?.activeSubscription ? readableStatus(maxCodeCatalog.activeSubscription.status) : "Not subscribed"}</span>
+              </div>
+              {maxCodeCatalog?.activeSubscription?.status === "PENDING" ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div><p className="text-sm font-medium text-ink">Max Code payment pending</p><p className="mt-1 text-xs text-ink-muted">Complete the existing checkout to activate the allowance. Another checkout is blocked until this one is completed or expires.</p></div>
+                  {maxCodeCatalog.activeSubscription.checkoutUrl && <Button onClick={() => window.location.assign(maxCodeCatalog.activeSubscription!.checkoutUrl!)}>Continue payment <ArrowUpRight className="ml-1 h-3.5 w-3.5" /></Button>}
+                </div>
+              ) : maxCodeCatalog?.usage.enabled ? (
+                <>
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div><p className="text-2xl font-semibold text-ink tabular-nums">{maxCodeCatalog.usage.remaining.toLocaleString()} remaining</p><p className="mt-1 text-xs text-ink-muted">{maxCodeCatalog.usage.used.toLocaleString()} of {maxCodeCatalog.usage.allowance.toLocaleString()} requests used this period</p></div>
+                    <p className="text-right text-xs text-ink-muted">{maxCodeCatalog.usage.source === "MAX_ONE_INCLUDED" ? "Included with MAX One" : maxCodeCatalog.usage.source === "STANDALONE" ? "Standalone Max Code" : "Max Code add-on"}<br />Resets {new Date(maxCodeCatalog.usage.periodEnd).toLocaleDateString()}</p>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-glass-hover"><div className="h-full rounded-full bg-brand-600" style={{ width: String(Math.min(100, Math.max(0, (maxCodeCatalog.usage.used / Math.max(1, maxCodeCatalog.usage.allowance)) * 100))) + "%" }} /></div>
+                  {maxCodeCatalog.activeSubscription?.cancelAtPeriodEnd ? <p className="text-xs text-amber-600">Cancellation scheduled. Access ends {(maxCodeCatalog.activeSubscription.currentPeriodEnd ? new Date(maxCodeCatalog.activeSubscription.currentPeriodEnd).toLocaleDateString() : "after payment confirmation")}.</p> : maxCodeCatalog.activeSubscription ? <div className="flex justify-end"><Button variant="secondary" onClick={cancelMaxCode} disabled={maxCodeCanceling}>{maxCodeCanceling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cancel Max Code"}</Button></div> : null}
+                </>
+              ) : maxCodeCatalog?.maxOneIncluded ? <p className="text-sm text-ink-muted">Max Code is included with your MAX One membership.</p> : maxCodeCatalog?.activeSubscription ? (
+                <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-muted">{maxCodeCatalog.activeSubscription.purchaseSource === "STANDALONE" ? "Standalone Max Code" : "Max Code add-on"} · {readableStatus(maxCodeCatalog.activeSubscription.status)}</p>{!maxCodeCatalog.activeSubscription.cancelAtPeriodEnd && <Button variant="secondary" onClick={cancelMaxCode} disabled={maxCodeCanceling}>{maxCodeCanceling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cancel Max Code"}</Button>}</div>
+              ) : <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-muted">Choose a standalone subscription or an eligible plan add-on.</p><Link href="/subscription#max-code" className="inline-flex h-9 items-center justify-center border border-glass-border px-3 text-xs font-semibold text-ink hover:bg-glass-hover">View Max Code options <ArrowUpRight className="ml-1 h-3.5 w-3.5" /></Link></div>}
             </CardContent>
           </Card>
 
