@@ -124,7 +124,7 @@ export default function ManageSubscriptionPage() {
     const [me, catalogue, maxCode] = await Promise.all([
       apiClient.get<SubscriptionState>("/subscriptions/me"),
       apiClient.get<PlansResponse>("/subscriptions/plans"),
-      apiClient.get<MaxCodeCatalog>("/subscriptions/max-code/catalog"),
+      apiClient.get<MaxCodeCatalog>("/subscriptions/max-code/catalog").catch(() => null),
     ]);
     setState(me);
     setPlans(catalogue.plans);
