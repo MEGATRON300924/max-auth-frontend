@@ -2,6 +2,8 @@ import { apiClient } from "./client";
 import type { AuditLogEntry, ConnectedAccount, OAuthClient, OAuthConsent, OAuthClientConfig, OAuthClientConfigUpdate, OAuthPermission } from "@/types/api";
 
 export const securityApi = { auditLogs() { return apiClient.get<{ logs: AuditLogEntry[] }>("/security/audit-logs"); } };
+// Connect requests must remain credentialed: the API sets a short-lived HttpOnly browser-binding cookie
+// that the provider callback requires. apiClient globally uses credentials: include.
 export const connectedAccountsApi = {
   list() { return apiClient.get<{ accounts: ConnectedAccount[] }>("/connected-accounts"); },
   unlink(accountId: string) { return apiClient.delete<{ message: string }>(`/connected-accounts/${accountId}`); },
