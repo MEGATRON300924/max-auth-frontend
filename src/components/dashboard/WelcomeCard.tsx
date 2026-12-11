@@ -1,13 +1,38 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import type { MaxUser } from "@/types/api";
+import type { MaxUser, SubscriptionTier } from "@/types/api";
 import { PlanIcon, ProfileRing, planIdentity } from "@/components/subscription/PlanIdentity";
+import { apiClient } from "@/lib/api/client";
+
+type EffectiveSubscription = { tier: SubscriptionTier };
 
 export function WelcomeCard({ user }: { user: MaxUser }) {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const displayName = user.displayName || user.username;
-  const tier = user.subscriptionTier;
+  const [tier, setTier] = useState<SubscriptionTier>(user.subscriptionTier ?? "FREE");
+
+  useEffect(() => {
+    let active = true;
+
+    // The profile's subscriptionTier can lag behind an administrator-granted
+    // plan. Use the same entitlement endpoint as Plans & subscriptions.
+    apiClient.get<EffectiveSubscription>("/subscriptions/me")
+      .then((subscription) => {
+        if (active && subscription?.tier) setTier(subscription.tier);
+      })
+      .catch(() => {
+        // Keep the profile value as a safe fallback if entitlement lookup fails.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user.id, user.subscriptionTier]);
+
   const tierName = planIdentity[tier]?.label ?? "Free";
 
   return (
