@@ -144,7 +144,7 @@ export default function ManageSubscriptionPage() {
     return () => { active = false; };
   }, [showToast]);
 
-  const tier = state?.tier ?? user?.subscriptionTier ?? "FREE";
+  const tier = state?.tier ?? "FREE";
   const identity = planIdentity[tier] ?? planIdentity.FREE;
   const usage = usageByTier[tier] ?? usageByTier.FREE;
   const hasCancellableSubscription = !!state?.subscription && ["ACTIVE", "PAST_DUE", "CANCEL_AT_PERIOD_END"].includes(state.subscription.status);
