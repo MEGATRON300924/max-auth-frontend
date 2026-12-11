@@ -133,17 +133,23 @@ export default function SignInPage() {
   const useAnotherAccount = async () => {
     setIsSwitchingAccount(true);
     setError(null);
+
+    // Show the credential form immediately. A failed or slow remote logout must
+    // never leave the user trapped on the account-picker screen.
+    setIdentifier("");
+    setRememberMe(false);
+    setPassword("");
+    setMfaCode("");
+    setMfaRequired(false);
+    setUseRecoveryCode(false);
+    setStep("credentials");
+
     try {
       await logout();
-      setIdentifier("");
-      setRememberMe(false);
-      setPassword("");
-      setMfaCode("");
-      setMfaRequired(false);
-      setUseRecoveryCode(false);
-      setStep("credentials");
     } catch {
-      setError("We couldn't switch accounts right now. Please try again.");
+      // AuthContext clears the local user in its finally block. Keep the sign-in
+      // form available even when the remote session-revocation request fails.
+      setError("Your previous session could not be fully closed. You can still sign in with another account.");
     } finally {
       setIsSwitchingAccount(false);
     }
@@ -320,7 +326,7 @@ export default function SignInPage() {
       <aside aria-label="The MAX AI Ecosystem" className="relative hidden min-h-screen w-full min-w-0 overflow-hidden lg:my-[19px] lg:mr-4 lg:flex lg:flex-col lg:items-center lg:justify-center lg:rounded-[34px] lg:border lg:border-[rgba(34,211,238,.35)] lg:bg-[radial-gradient(ellipse_at_52%_38%,#1554d5_0%,#0b2b79_34%,#06153f_72%,#030817_100%)] lg:shadow-[inset_0_0_40px_rgba(20,184,166,.12)]">
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[42%] h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500/30 blur-[110px]" />
         <div className="absolute inset-0 flex items-center justify-center pb-24">
-          <video className="relative z-10 h-[min(68vh,680px)] w-[min(68vh,680px)] max-h-[78%] max-w-[92%] object-contain drop-shadow-[0_0_42px_rgba(45,126,255,0.55)]" src="https://www.max-ai.name.ng/max-orb.webm" autoPlay muted loop playsInline preload="auto" aria-label="MAX animated orb" />
+          <video className="relative z-10 h-[min(68vh,680px)] w-[min(68vh,680px)] max-h-[78%] max-w-[92%] object-contain drop-shadow-[0_0_42px_rgba(45,126,255,0.55)]" src="/max-orb.webm" autoPlay muted loop playsInline preload="auto" aria-label="MAX animated orb" />
         </div>
         <h2 className="absolute bottom-[7%] z-10 w-full max-w-full px-4 text-center text-3xl font-black leading-[1.05] tracking-[-0.045em] text-white xl:px-6 xl:text-4xl 2xl:text-5xl">
           <span className="text-sky-300">The </span><span><span className="text-pink-400">M</span><span className="text-rose-400">a</span><span className="text-red-500">x</span></span><span className="text-white"> AI Ecosystem</span>
