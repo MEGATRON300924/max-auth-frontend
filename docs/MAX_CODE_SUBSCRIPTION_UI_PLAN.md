@@ -1,6 +1,6 @@
 # Max Code Subscription UI Plan
 
-Status: approved product requirements; implementation specification
+Status: UI implementation submitted in PR #65; awaiting CI and review
 Repository: max-auth-frontend
 
 ## Product presentation
@@ -22,7 +22,7 @@ Add a distinct Max Code section/card with:
 - Add-on activation for Student, Plus, Pro and Ultra.
 - Included state for Max One.
 - Active/pending/past-due/canceled state and renewal/end date.
-- Manage, cancel and reactivate actions.
+- Manage and cancel actions. Reactivation is not exposed until provider-specific reactivation support is implemented.
 - Clear indication of the purchase source (Standalone, Add-on, Included with Max One).
 
 Do not add MAX_CODE to SubscriptionTier or use PlanIcon as if it were a base membership tier. Create a separate Max Code product identity/component.
@@ -33,7 +33,7 @@ Do not add MAX_CODE to SubscriptionTier or use PlanIcon as if it were a base mem
 - Display the returned localized amount and provider.
 - Redirect only to a checkout URL returned by MAX Auth.
 - Show pending/success/failure states based on verified server state, not merely query-string claims.
-- Prevent duplicate checkout attempts while a purchase is pending.
+- Prevent duplicate checkout attempts while a purchase is pending; resume the existing checkout session when available.
 
 ## Allowance display
 
@@ -46,6 +46,9 @@ When a user attempts an excluded capability, MAX Chat may show a product card th
 ## Acceptance criteria
 
 - Existing base-plan cards and subscription management remain unchanged.
+- The main subscription page and Manage plan page both show Max Code status and usage; cancellation is available from either page.
+- Prices and allowances are read from the authenticated MAX Auth catalogue; no stale frontend price fallback is shown if the catalogue is unavailable.
+- A recent pending checkout is shown with a Continue payment action and prevents a second Max Code purchase.
 - Max Code is visually and functionally separate from primary membership.
 - Max One sees Included, not a purchase button.
 - Eligible base-plan users see the NGN 550 / USD 1 add-on price.
