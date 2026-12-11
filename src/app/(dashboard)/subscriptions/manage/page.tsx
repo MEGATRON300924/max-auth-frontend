@@ -163,6 +163,7 @@ export default function ManageSubscriptionPage() {
   const details = planDetails[tier] ?? planDetails.FREE;
 
   const cancelMaxCode = async () => {
+    if (!window.confirm("Cancel your Max Code subscription? Your access remains active until the current paid period ends.")) return;
     setMaxCodeCanceling(true);
     try {
       await apiClient.post("/subscriptions/max-code/cancel", {});
