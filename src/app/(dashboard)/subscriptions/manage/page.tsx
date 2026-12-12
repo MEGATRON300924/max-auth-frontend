@@ -30,7 +30,8 @@ type SubscriptionState = {
 };
 type PlansResponse = { country: string | null; currency: Currency; provider: "PAYSTACK" | "AGENTAOS"; plans: Plan[] };
 type MaxCodeUsage = { enabled: boolean; source: "MAX_ONE_INCLUDED" | "STANDALONE" | "ADDON" | null; allowance: number; used: number; remaining: number; periodStart: string; periodEnd: string };
-type MaxCodeCatalog = { country: string; currency: Currency; usage: MaxCodeUsage; maxOneIncluded: boolean; activeSubscription: { purchaseSource: "STANDALONE" | "ADDON"; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean; checkoutUrl: string | null; provider: string; amountMinor: number; currency: Currency } | null };
+type MaxCodeProduct = { code: "STANDALONE" | "ADDON"; name: string; price: number; currency: Currency; interval: string; allowance: number; available: boolean };
+type MaxCodeCatalog = { country: string; currency: Currency; products: MaxCodeProduct[]; usage: MaxCodeUsage; maxOneIncluded: boolean; activeSubscription: { purchaseSource: "STANDALONE" | "ADDON"; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean; checkoutUrl: string | null; provider: string; amountMinor: number; currency: Currency } | null };
 
 const planDetails: Record<SubscriptionTier, { intro: string; benefits: { title: string; summary: string; details: string[] }[] }> = {
   FREE: {
@@ -113,6 +114,7 @@ export default function ManageSubscriptionPage() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [maxCodeCatalog, setMaxCodeCatalog] = useState<MaxCodeCatalog | null>(null);
   const [maxCodeCanceling, setMaxCodeCanceling] = useState(false);
+  const [maxCodeBuying, setMaxCodeBuying] = useState<"STANDALONE" | "ADDON" | null>(null);
   const [currency, setCurrency] = useState<Currency>(user?.country?.toUpperCase() === "NG" ? "NGN" : "USD");
   const [provider, setProvider] = useState<"PAYSTACK" | "AGENTAOS">(user?.country?.toUpperCase() === "NG" ? "PAYSTACK" : "AGENTAOS");
   const [loading, setLoading] = useState(true);
@@ -161,6 +163,18 @@ export default function ManageSubscriptionPage() {
   const activeProvider = state?.subscription?.provider ?? provider;
   const activeCurrency: Currency = state?.subscription?.provider === "PAYSTACK" ? "NGN" : state?.subscription?.provider === "AGENTAOS" ? "USD" : currency;
   const details = planDetails[tier] ?? planDetails.FREE;
+
+  const checkoutMaxCode = async (product: "STANDALONE" | "ADDON") => {
+    setMaxCodeBuying(product);
+    try {
+      const result = await apiClient.post<{ authorizationUrl?: string }>("/subscriptions/max-code/checkout", { product });
+      if (!result.authorizationUrl) throw new Error("MAX Auth did not return a checkout URL.");
+      window.location.assign(result.authorizationUrl);
+    } catch (error) {
+      showToast({ title: "Max Code checkout unavailable", description: error instanceof Error ? error.message : "Please try again later.", variant: "error" });
+      setMaxCodeBuying(null);
+    }
+  };
 
   const cancelMaxCode = async () => {
     if (!window.confirm("Cancel your Max Code subscription? Your access remains active until the current paid period ends.")) return;
@@ -276,7 +290,7 @@ export default function ManageSubscriptionPage() {
                 </>
               ) : maxCodeCatalog?.maxOneIncluded ? <p className="text-sm text-ink-muted">Max Code is included with your MAX One membership.</p> : maxCodeCatalog?.activeSubscription ? (
                 <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-muted">{maxCodeCatalog.activeSubscription.purchaseSource === "STANDALONE" ? "Standalone Max Code" : "Max Code add-on"} · {readableStatus(maxCodeCatalog.activeSubscription.status)}</p>{!maxCodeCatalog.activeSubscription.cancelAtPeriodEnd && <Button variant="secondary" onClick={cancelMaxCode} disabled={maxCodeCanceling}>{maxCodeCanceling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cancel Max Code"}</Button>}</div>
-              ) : <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-muted">Choose a standalone subscription or an eligible plan add-on.</p><Link href="/subscription#max-code" className="inline-flex h-9 items-center justify-center border border-glass-border px-3 text-xs font-semibold text-ink hover:bg-glass-hover">View Max Code options <ArrowUpRight className="ml-1 h-3.5 w-3.5" /></Link></div>}
+              ) : <div className="grid gap-3 md:grid-cols-2">{(maxCodeCatalog?.products ?? []).filter((product) => product.available).map((product) => <div key={product.code} className="border border-glass-border bg-base p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold text-ink">{product.code === "STANDALONE" ? "Standalone Max Code" : "Max Code add-on"}</h3><p className="mt-1 text-xs text-ink-muted">{product.allowance.toLocaleString()} coding requests per month</p></div><span className="text-xs text-ink-muted">{product.interval}</span></div><p className="mt-4 text-2xl font-semibold text-ink">{money(product.price, product.currency)}<span className="ml-1 text-xs font-normal text-ink-muted">/ month</span></p><p className="mt-1 text-xs text-ink-muted">{product.currency === "NGN" ? "Nigeria · Paystack" : "International · AgentOS"}</p><Button className="mt-3 w-full" onClick={() => void checkoutMaxCode(product.code)} disabled={!!maxCodeBuying}>{maxCodeBuying === product.code ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Subscribe <ArrowUpRight className="ml-1 h-3.5 w-3.5" /></>}</Button></div>)}{(maxCodeCatalog?.products ?? []).every((product) => !product.available) && <p className="text-sm text-ink-muted">Max Code is unavailable for this account. Check your MAX plan eligibility or contact support.</p>}</div>}
             </CardContent>
           </Card>
 
