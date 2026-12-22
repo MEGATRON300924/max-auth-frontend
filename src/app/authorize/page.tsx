@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Check, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, Check, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "@/lib/auth/useAuth";
 import { authApi, type OAuthAuthorizationRequest } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/ApiError";
@@ -34,11 +34,13 @@ const SCOPE_LABELS: Record<string, { title: string; description: string }> = {
 function AuthorizeContent() {
   const params = useSearchParams();
   const router = useRouter();
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
   const requestToken = params.get("request_token") || "";
   const [trustedRequest, setTrustedRequest] = useState<OAuthAuthorizationRequest | null>(null);
   const [isValidating, setIsValidating] = useState(true);
   const [isApproving, setIsApproving] = useState(false);
+  const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [storedAvatarUrl, setStoredAvatarUrl] = useState<string | null>(null);
@@ -87,6 +89,37 @@ function AuthorizeContent() {
       .finally(() => { if (!cancelled) setIsValidating(false); });
     return () => { cancelled = true; };
   }, [isAuthenticated, isLoading, requestToken]);
+
+  const switchAccount = async () => {
+    if (isSwitchingAccount) return;
+    setError(null);
+    setIsSwitchingAccount(true);
+    try {
+      // Preserve the complete OAuth request so sign-in resumes this exact consent flow.
+      const returnTo = window.location.pathname + window.location.search;
+      await logout();
+      router.replace(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`);
+    } catch {
+      setError("We couldn\'t switch accounts right now. Please try again.");
+      setIsSwitchingAccount(false);
+    }
+  };
+
+  const cancelAuthorization = () => {
+    if (!trustedRequest || isCancelling) return;
+    setIsCancelling(true);
+    // This redirect URI comes from the server-validated OAuth request, never raw query input.
+    try {
+      const destination = new URL(trustedRequest.redirectUri);
+      destination.searchParams.set("error", "access_denied");
+      destination.searchParams.set("error_description", "The user cancelled authorization.");
+      if (trustedRequest.state) destination.searchParams.set("state", trustedRequest.state);
+      window.location.assign(destination.toString());
+    } catch {
+      setError("We couldn\'t return you to the requesting app. Please try again.");
+      setIsCancelling(false);
+    }
+  };
 
   const approve = async () => {
     if (!trustedRequest || isApproving) return;
@@ -181,6 +214,12 @@ function AuthorizeContent() {
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{user?.displayName || user?.username || "Your MAX Account"}</p><p className="truncate text-xs text-[#667085] dark:text-[#a2a8b3]">{user?.email || "Signed-in account"}</p></div>
             <Check className="h-4 w-4 text-[#39845a]" />
           </div>
+          <div className="mt-2 flex justify-end">
+            <button type="button" onClick={switchAccount} disabled={isSwitchingAccount || isCancelling || isApproving} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#d7dce4] px-3.5 text-xs font-semibold text-[#435c7d] transition hover:bg-[#f7f8fa] disabled:cursor-wait disabled:opacity-60 dark:border-[#454a54] dark:text-[#b3c5df] dark:hover:bg-[#2b2f36]">
+              <ArrowRightLeft className="h-3.5 w-3.5" />
+              {isSwitchingAccount ? "Switching account…" : "Switch account"}
+            </button>
+          </div>
 
           <div className="mt-7">
             <h2 className="text-sm font-semibold">The app is asking to:</h2>
@@ -204,8 +243,8 @@ function AuthorizeContent() {
           )}
           <p className="mt-5 text-xs leading-5 text-[#667085] dark:text-[#a2a8b3]">Only continue if you recognize this site and trust it with the permissions listed above. You can revoke app access later in your MAX Account settings.</p>
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button type="button" onClick={() => router.push("/dashboard")} className="inline-flex h-12 items-center justify-center rounded-full border border-[#d7dce4] px-5 text-sm font-semibold transition hover:bg-[#f7f8fa] dark:border-[#454a54] dark:hover:bg-[#2b2f36]">Cancel</button>
-            <button type="button" onClick={approve} disabled={isApproving} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#3569b7] px-6 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">{isApproving ? "Connecting…" : "Continue"} {!isApproving && <ArrowRight className="h-4 w-4" />}</button>
+            <button type="button" onClick={cancelAuthorization} disabled={isCancelling || isApproving || isSwitchingAccount} className="inline-flex h-12 items-center justify-center rounded-full border border-[#d7dce4] px-5 text-sm font-semibold transition hover:bg-[#f7f8fa] disabled:cursor-wait disabled:opacity-60 dark:border-[#454a54] dark:hover:bg-[#2b2f36]">{isCancelling ? "Cancelling…" : "Cancel"}</button>
+            <button type="button" onClick={approve} disabled={isApproving || isCancelling || isSwitchingAccount} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#3569b7] px-6 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">{isApproving ? "Connecting…" : "Continue"} {!isApproving && <ArrowRight className="h-4 w-4" />}</button>
           </div>
           <div className="mt-7 flex justify-center gap-5 text-xs text-[#667085] dark:text-[#a2a8b3]"><a href="/privacy-policy" className="hover:underline">Privacy</a><a href="/terms-of-service" className="hover:underline">Terms</a></div>
         </section>
