@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Building2, RefreshCw, ShieldCheck, UserRound, UserMinus } from "lucide-react";
+import { ArrowLeft, Building2, RefreshCw, UserRound, UserMinus } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Button } from "@/components/ui/Button";
