@@ -29,6 +29,7 @@ export default function RegisterBusinessPage() {
   const [country, setCountry] = useState("NG");
   const [businessEmail, setBusinessEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [website, setWebsite] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
@@ -54,9 +55,10 @@ export default function RegisterBusinessPage() {
         handle,
         businessType,
         country,
-        businessEmail: businessEmail.trim(),
-        ...(phone.trim() ? { phone: phone.trim() } : {}),
-        ...(website.trim() ? { website: website.trim() } : {}),
+        email: businessEmail.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        ...(website.trim() ? { websiteUrl: website.trim() } : {}),
         ...(description.trim() ? { description: description.trim() } : {}),
       });
       setCreated(result.business);
@@ -113,9 +115,10 @@ export default function RegisterBusinessPage() {
                     <label className="block text-sm font-semibold">Business email<input required type="email" maxLength={255} value={businessEmail} onChange={(event) => setBusinessEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-glass-border bg-base px-3.5 py-3 font-normal outline-none focus:border-brand-500" placeholder="business@example.com" /></label>
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <label className="block text-sm font-semibold">Phone number <span className="font-normal text-ink-faint">(optional)</span><input type="tel" maxLength={32} value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-2 w-full rounded-xl border border-glass-border bg-base px-3.5 py-3 font-normal outline-none focus:border-brand-500" placeholder="+234 ..." /></label>
+                    <label className="block text-sm font-semibold">Phone number<input required type="tel" maxLength={40} value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-2 w-full rounded-xl border border-glass-border bg-base px-3.5 py-3 font-normal outline-none focus:border-brand-500" placeholder="+234 ..." /></label>
                     <label className="block text-sm font-semibold">Website <span className="font-normal text-ink-faint">(optional)</span><input type="url" maxLength={2048} value={website} onChange={(event) => setWebsite(event.target.value)} className="mt-2 w-full rounded-xl border border-glass-border bg-base px-3.5 py-3 font-normal outline-none focus:border-brand-500" placeholder="https://example.com" /></label>
                   </div>
+                  <label className="block text-sm font-semibold">Business address<input required minLength={5} maxLength={500} value={address} onChange={(event) => setAddress(event.target.value)} className="mt-2 w-full rounded-xl border border-glass-border bg-base px-3.5 py-3 font-normal outline-none focus:border-brand-500" placeholder="Street address, city, region" /></label>
                   <label className="block text-sm font-semibold">Business description <span className="font-normal text-ink-faint">(optional)</span><textarea maxLength={1000} rows={4} value={description} onChange={(event) => setDescription(event.target.value)} className="mt-2 w-full resize-y rounded-xl border border-glass-border bg-base px-3.5 py-3 font-normal outline-none focus:border-brand-500" placeholder="What does your business do?" /></label>
                   <div className="rounded-xl border border-glass-border bg-base p-4 text-xs leading-5 text-ink-muted">Creating a business identity does not automatically verify the legal entity, activate paid services, or grant access to connected MAX products.</div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><Button type="submit" disabled={loading}>{loading ? "Creating business…" : isAuthenticated ? "Create business identity" : "Sign in to continue"}</Button><Link href="/businesses" className="text-center text-sm font-semibold text-ink-muted hover:text-ink">Cancel</Link></div>
