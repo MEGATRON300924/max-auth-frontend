@@ -58,15 +58,15 @@ export default function BusinessWorkspacePage() {
     try {
       const result = await apiClient.get<{ business: Business }>(`/businesses/${encodeURIComponent(businessId)}`);
       setBusiness(result.business);
+      // The API permits every active business member to view the member directory.
+      const memberResult = await apiClient.get<{ members: Member[] }>(`/businesses/${encodeURIComponent(businessId)}/members`);
+      setMembers(memberResult.members);
       if (result.business.role === "OWNER" || result.business.role === "ADMINISTRATOR") {
-        const memberResult = await apiClient.get<{ members: Member[] }>(`/businesses/${encodeURIComponent(businessId)}/members`);
-        setMembers(memberResult.members);
         const invitationResult = await apiClient.get<{ invitations: Invitation[] }>(`/businesses/${encodeURIComponent(businessId)}/invitations`);
         setInvitations(invitationResult.invitations);
         const auditResult = await apiClient.get<{ logs: AuditEvent[] }>(`/businesses/${encodeURIComponent(businessId)}/audit-logs`);
         setAuditEvents(auditResult.logs);
       } else {
-        setMembers([]);
         setInvitations([]);
         setAuditEvents([]);
       }
@@ -162,16 +162,14 @@ export default function BusinessWorkspacePage() {
 
             <section className="mt-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-display text-2xl font-bold">People and access</h2><p className="mt-2 text-sm text-ink-muted">Review members and manage their access to this business.</p></div><Button variant="secondary" onClick={() => void load()}><RefreshCw className="h-4 w-4" /> Refresh</Button></div>
-              {!canManage ? (
-                <div className="mt-5 rounded-2xl border border-glass-border bg-base-raised p-6"><ShieldCheck className="h-6 w-6 text-brand-600 dark:text-brand-400" /><p className="mt-3 text-sm leading-6 text-ink-muted">Your role does not have permission to view the full member directory. Ask a business owner or administrator for access.</p></div>
-              ) : members.length === 0 ? (
+              {members.length === 0 ? (
                 <div className="mt-5 rounded-2xl border border-glass-border bg-base-raised p-8 text-center"><UserRound className="mx-auto h-8 w-8 text-ink-faint" /><p className="mt-3 font-semibold">No active members found</p><p className="mt-1 text-sm text-ink-muted">The owner should appear here after the business has been created.</p></div>
               ) : (
                 <div className="mt-5 overflow-hidden rounded-2xl border border-glass-border bg-base-raised">
                   <div className="divide-y divide-glass-border">
                     {members.map((member) => {
                       const name = member.user.displayName || member.user.fullName || member.user.username;
-                      const canEditTarget = business.role === "OWNER" ? member.role !== "OWNER" : member.role !== "OWNER" && member.role !== "ADMINISTRATOR";
+                      const canEditTarget = canManage && (business.role === "OWNER" ? member.role !== "OWNER" : member.role !== "OWNER" && member.role !== "ADMINISTRATOR");
                       return (
                         <article key={member.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                           <div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-base text-ink-muted"><UserRound className="h-5 w-5" /></div><div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="mt-1 text-xs text-ink-muted">@{member.user.username} · joined {new Date(member.createdAt).toLocaleDateString()}</p></div></div>
@@ -194,7 +192,6 @@ export default function BusinessWorkspacePage() {
               )}
               <p className="mt-4 text-xs leading-5 text-ink-faint">The API protects owner accounts and checks permissions on every request. Invitation links expire after seven days, are single-use, and require the invited email to be verified in MAX Auth.</p>
             </section>
-
 
             {canManage && (
               <section className="mt-8">
