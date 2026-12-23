@@ -14,17 +14,18 @@ import { ApiError } from "@/lib/api/ApiError";
 type Member = {
   id: string;
   role: "OWNER" | "ADMINISTRATOR" | "MANAGER" | "MEMBER" | "VIEWER" | "DEVELOPER";
-  isActive: boolean;
+  status: string;
   createdAt: string;
   user: { id: string; username: string; fullName: string | null; displayName: string | null; avatarUrl: string | null };
 };
-type Invitation = { id: string; email: string; role: string; expiresAt: string; createdAt: string; inviter: { username: string; displayName: string | null; fullName: string | null } };
-type AuditEvent = { id: string; action: string; metadata: Record<string, unknown> | null; createdAt: string; actor: { username: string; displayName: string | null; fullName: string | null } | null };
+type Invitation = { id: string; email: string; role: string; status: string; expiresAt: string; createdAt: string };
+type AuditEvent = { id: string; action: string; metadata: Record<string, unknown> | null; createdAt: string; actorId: string };
 type Business = {
-  businessId: string; handle: string; legalName: string; displayName: string;
-  businessType: string; country: string; businessEmail: string; phone: string | null;
-  website: string | null; description: string | null; status: string;
-  verificationStatus: string; role: Member["role"]; memberCount: number;
+  id: string; businessId: string; handle: string; legalName: string; displayName: string;
+  businessType: string; country: string; email: string; phone: string | null;
+  websiteUrl: string | null; description: string | null; status: string;
+  verificationStatus: string; role: Member["role"];
+  membership: { id: string; status: string; isActive: boolean; joinedAt: string };
 };
 const assignableRoles = [
   { value: "ADMINISTRATOR", label: "Administrator" },
@@ -62,8 +63,8 @@ export default function BusinessWorkspacePage() {
         setMembers(memberResult.members);
         const invitationResult = await apiClient.get<{ invitations: Invitation[] }>(`/businesses/${encodeURIComponent(businessId)}/invitations`);
         setInvitations(invitationResult.invitations);
-        const auditResult = await apiClient.get<{ events: AuditEvent[] }>(`/businesses/${encodeURIComponent(businessId)}/audit-logs`);
-        setAuditEvents(auditResult.events);
+        const auditResult = await apiClient.get<{ logs: AuditEvent[] }>(`/businesses/${encodeURIComponent(businessId)}/audit-logs`);
+        setAuditEvents(auditResult.logs);
       } else {
         setMembers([]);
         setInvitations([]);
@@ -81,7 +82,7 @@ export default function BusinessWorkspacePage() {
   async function changeRole(member: Member, role: string) {
     setBusyUser(member.user.id); setError(""); setNotice("");
     try {
-      await apiClient.patch(`/businesses/${encodeURIComponent(businessId)}/members/${encodeURIComponent(member.user.id)}`, { role });
+      await apiClient.patch(`/businesses/${encodeURIComponent(businessId)}/members/${encodeURIComponent(member.id)}`, { role });
       setNotice(`Updated ${member.user.displayName || member.user.fullName || member.user.username}'s role.`);
       await load();
     } catch (err) {
@@ -94,7 +95,7 @@ export default function BusinessWorkspacePage() {
     if (!window.confirm(`Remove ${name} from this business? They will lose access to the business workspace.`)) return;
     setBusyUser(member.user.id); setError(""); setNotice("");
     try {
-      await apiClient.delete(`/businesses/${encodeURIComponent(businessId)}/members/${encodeURIComponent(member.user.id)}`);
+      await apiClient.delete(`/businesses/${encodeURIComponent(businessId)}/members/${encodeURIComponent(member.id)}`);
       setNotice(`${name} no longer has access to this business.`);
       await load();
     } catch (err) {
@@ -107,8 +108,10 @@ export default function BusinessWorkspacePage() {
     event.preventDefault();
     setInviteBusy(true); setError(""); setNotice("");
     try {
-      const result = await apiClient.post<{ invitation: { email: string; role: string }; delivery: string }>(`/businesses/${encodeURIComponent(businessId)}/invitations`, { email: inviteEmail.trim(), role: inviteRole });
-      setNotice(`Invitation email sent to ${result.invitation.email}.`);
+      const result = await apiClient.post<{ invitation: { email: string; role: string }; emailSent: boolean }>(`/businesses/${encodeURIComponent(businessId)}/invitations`, { email: inviteEmail.trim(), role: inviteRole });
+      setNotice(result.emailSent
+        ? `Invitation email sent to ${result.invitation.email}.`
+        : `Invitation created for ${result.invitation.email}, but the email could not be delivered. Check MAX Auth email configuration before trying again.`);
       setInviteEmail("");
       await load();
     } catch (err) {
@@ -148,8 +151,8 @@ export default function BusinessWorkspacePage() {
               </div>
               <div className="mt-7 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl bg-base p-4"><p className="text-xs text-ink-faint">Legal name</p><p className="mt-1 break-words text-sm font-semibold">{business.legalName}</p></div>
-                <div className="rounded-xl bg-base p-4"><p className="text-xs text-ink-faint">Business email</p><p className="mt-1 break-all text-sm font-semibold">{business.businessEmail}</p></div>
-                <div className="rounded-xl bg-base p-4"><p className="text-xs text-ink-faint">Team members</p><p className="mt-1 text-sm font-semibold">{business.memberCount}</p></div>
+                <div className="rounded-xl bg-base p-4"><p className="text-xs text-ink-faint">Business email</p><p className="mt-1 break-all text-sm font-semibold">{business.email}</p></div>
+                <div className="rounded-xl bg-base p-4"><p className="text-xs text-ink-faint">Team members</p><p className="mt-1 text-sm font-semibold">{members.length}</p></div>
               </div>
               {business.description && <p className="mt-5 max-w-3xl text-sm leading-6 text-ink-muted">{business.description}</p>}
             </section>
@@ -201,7 +204,7 @@ export default function BusinessWorkspacePage() {
                 ) : (
                   <div className="mt-4 overflow-hidden rounded-2xl border border-glass-border bg-base-raised divide-y divide-glass-border">
                     {auditEvents.map((event) => {
-                      const actorName = event.actor?.displayName || event.actor?.fullName || event.actor?.username || "System";
+                      const actorName = event.actorId || "System";
                       const metadata = event.metadata ? Object.entries(event.metadata).map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`).join(" · ") : "";
                       return <article key={event.id} className="p-4"><div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm font-semibold">{event.action.toLowerCase().replaceAll("_", " ")}</p><time className="text-xs text-ink-faint">{new Date(event.createdAt).toLocaleString()}</time></div><p className="mt-1 text-xs text-ink-muted">By {actorName}</p>{metadata && <p className="mt-2 break-words text-xs leading-5 text-ink-faint">{metadata}</p>}</article>;
                     })}
