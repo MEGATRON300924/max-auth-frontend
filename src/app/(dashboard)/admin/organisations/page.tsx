@@ -146,6 +146,49 @@ export default function AdminOrganisationsPage() {
     } finally { setBusyId(null); }
   };
 
+  const retrySchoolSync = async (organisation: Organisation) => {
+    setBusyId(organisation.id);
+    try {
+      const token = tokenStore.get();
+      if (!token) throw new Error("Your MAX Auth admin session has expired. Sign in again.");
+
+      const response = await fetch(
+        `/api/admin/school-organisations/${encodeURIComponent(organisation.id)}/verification-sync`,
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ verificationStatus: "VERIFIED" }),
+          cache: "no-store",
+        }
+      );
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.error?.message || payload?.message || "MAX Backend could not synchronise this school's approval.");
+      }
+
+      const synchronised = Number(payload?.data?.synchronised ?? 0);
+      showToast({
+        title: synchronised > 0 ? "School approval synchronised" : "No pending school application found",
+        description: synchronised > 0
+          ? `${synchronised} linked school application(s) were approved and activated.`
+          : "No pending school application is currently linked to this organisation. The school may already be active or may need its organisation link checked.",
+        variant: synchronised > 0 ? "success" : "error",
+      });
+    } catch (err) {
+      showToast({
+        title: "School synchronisation failed",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "error",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   if (authLoading || !user?.isAdmin) {
     return <div className="flex min-h-[50vh] items-center justify-center text-sm text-ink-muted"><LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> Checking administrator access…</div>;
   }
@@ -210,6 +253,11 @@ export default function AdminOrganisationsPage() {
             <div>{org.websiteUrl ? <a href={org.websiteUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-brand-600 hover:underline"><Globe2 className="h-4 w-4" /> Visit organisation website</a> : <span className="text-ink-muted">No website supplied</span>}</div>
           </div>
           <div className="flex flex-wrap gap-2 border-t border-glass-border pt-4">
+            {org.businessType.trim().toUpperCase() === "EDUCATION" && org.verificationStatus === "VERIFIED" && (
+              <Button size="sm" variant="secondary" onClick={() => void retrySchoolSync(org)} disabled={busyId === org.id}>
+                <RefreshCw className={`h-4 w-4 ${busyId === org.id ? "animate-spin" : ""}`} /> Retry school sync
+              </Button>
+            )}
             <Button size="sm" onClick={() => void review(org, "VERIFIED")} disabled={busyId === org.id} isLoading={busyId === org.id}><CheckCircle2 className="h-4 w-4" /> Approve</Button>
             <Button size="sm" variant="secondary" onClick={() => void review(org, "PENDING")} disabled={busyId === org.id}><Mail className="h-4 w-4" /> Request information</Button>
             <Button size="sm" variant="danger" onClick={() => void review(org, "REJECTED")} disabled={busyId === org.id}><XCircle className="h-4 w-4" /> Reject</Button>
