@@ -163,6 +163,17 @@ export default function AdminPage() {
         </CardContent></Card>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Card><CardContent className="flex flex-col gap-3">
+          <div><h2 className="font-semibold text-ink">Organisation review</h2><p className="mt-1 text-sm text-ink-muted">Verify MAX Business identities and organisation registrations.</p></div>
+          <Button variant="secondary" onClick={() => router.push("/admin/organisations")}>Manage organisations</Button>
+        </CardContent></Card>
+        <Card><CardContent className="flex flex-col gap-3">
+          <div><h2 className="font-semibold text-ink">School applications</h2><p className="mt-1 text-sm text-ink-muted">Review institution applications and activate approved school workspaces.</p></div>
+          <Button variant="secondary" onClick={() => router.push("/admin/schools")}>Review schools</Button>
+        </CardContent></Card>
+      </div>
+
       <Card>
         <div className="flex flex-col gap-4 border-b border-glass-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div><h2 className="font-semibold text-ink">User directory</h2><p className="mt-1 text-sm text-ink-muted">Search by username or email. Passwords and authentication secrets are never displayed.</p></div>
