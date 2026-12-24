@@ -77,7 +77,7 @@ export default function AdminSchoolsPage() {
       ? window.prompt("Add a reason for rejecting this school application (required):", "")
       : "";
     if (decision === "REJECT" && notes === null) return;
-    if (decision === "REJECT" && !notes.trim()) {
+    if (decision === "REJECT" && !notes?.trim()) {
       showToast({ title: "A reason is required", description: "Provide a short explanation before rejecting this application.", variant: "error" });
       return;
     }
