@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/Alert";
 import { useAuth } from "@/lib/auth/useAuth";
 import { useToast } from "@/lib/hooks/useToast";
 import { ApiError } from "@/lib/api/ApiError";
+import { authApi } from "@/lib/api/auth";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { ProfileRing } from "@/components/subscription/PlanIdentity";
 
