@@ -157,6 +157,8 @@ export default function BusinessWorkspacePage() {
               {business.description && <p className="mt-5 max-w-3xl text-sm leading-6 text-ink-muted">{business.description}</p>}
             </section>
 
+            {(business.role === "OWNER" || business.role === "ADMINISTRATOR") && <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-glass-border bg-base-raised p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold">Public business profile</h2><p className="mt-1 text-sm text-ink-muted">Manage your public page and control when customers can discover it.</p></div><Link href={`/businesses/dashboard/${encodeURIComponent(businessId)}/public-profile`} className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Manage public profile</Link></div>}
+
             {error && <div role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-ink">{error}</div>}
             {notice && <div role="status" className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-ink">{notice}</div>}
 
