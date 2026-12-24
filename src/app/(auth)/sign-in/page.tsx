@@ -68,6 +68,7 @@ export default function SignInPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
 
@@ -161,9 +162,36 @@ export default function SignInPage() {
     window.location.assign(destination);
   };
 
-  const cancelReturningSignIn = () => {
+  const cancelReturningSignIn = async () => {
+    if (isCancelling) return;
+    setIsCancelling(true);
+
+    // The OAuth authorization route contains a signed request token. Resolve it
+    // through MAX Auth so cancellation uses the registered callback URI and
+    // original state rather than trusting a browser-supplied redirect URL.
+    let destination = "/dashboard";
+    try {
+      const returnTo = getDestination();
+      const authorizationPage = new URL(returnTo, window.location.origin);
+      if (authorizationPage.origin === window.location.origin && authorizationPage.pathname === "/authorize") {
+        const requestToken = authorizationPage.searchParams.get("request_token");
+        if (requestToken) {
+          const request = await authApi.getOAuthRequest(requestToken);
+          const callback = new URL(request.redirectUri);
+          callback.searchParams.set("error", "access_denied");
+          callback.searchParams.set("error_description", "The user cancelled authorization.");
+          if (request.state) callback.searchParams.set("state", request.state);
+          destination = callback.toString();
+        }
+      }
+    } catch {
+      // Preserve MAX Auth's existing fallback when no valid OAuth origin can
+      // be established. A failed lookup must never approve the request.
+      destination = "/dashboard";
+    }
+
     try { window.sessionStorage.removeItem(RETURN_TO_KEY); } catch {}
-    window.location.assign("/dashboard");
+    window.location.assign(destination);
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -249,8 +277,8 @@ export default function SignInPage() {
             <button type="button" onClick={continueWithCurrentAccount} className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#2563eb] px-6 text-base font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]">
               Continue
             </button>
-            <button type="button" onClick={cancelReturningSignIn} className="flex h-12 w-full items-center justify-center rounded-full border border-white/20 bg-transparent px-6 text-sm font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
-              Cancel
+            <button type="button" onClick={() => void cancelReturningSignIn()} disabled={isCancelling} className="flex h-12 w-full items-center justify-center rounded-full border border-white/20 bg-transparent px-6 text-sm font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-wait disabled:opacity-60">
+              {isCancelling ? "Cancelling…" : "Cancel"}
             </button>
           </div>
           <button type="button" onClick={useAnotherAccount} disabled={isSwitchingAccount} className="mt-7 rounded-full px-3 py-2 text-sm text-white/55 underline decoration-white/25 underline-offset-4 transition hover:text-white disabled:cursor-wait disabled:opacity-50">
