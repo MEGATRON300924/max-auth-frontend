@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Building2, CheckCircle2, Clock3, LoaderCircle, RefreshCw, Search, XCircle, Mail, MapPin, Globe2 } from "lucide-react";
 import { useAuth } from "@/lib/auth/useAuth";
 import { apiClient } from "@/lib/api/client";
+import { tokenStore } from "@/lib/api/tokenStore";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -90,10 +91,54 @@ export default function AdminOrganisationsPage() {
         `/admin/organisations/${encodeURIComponent(organisation.id)}/review`,
         { status: nextStatus, ...(reason?.trim() ? { reason: reason.trim() } : {}) }
       );
+      let schoolSyncMessage = "";
+      let schoolSyncFailed = false;
+      if (nextStatus === "VERIFIED" || nextStatus === "REJECTED") {
+        const token = tokenStore.get();
+        if (!token) {
+          schoolSyncFailed = true;
+          schoolSyncMessage = "School applications could not be synchronised because the admin session token is unavailable. Refresh and retry the review sync.";
+        } else {
+          try {
+            const syncResponse = await fetch(
+              `/api/admin/school-organisations/${encodeURIComponent(organisation.id)}/verification-sync`,
+              {
+                method: "POST",
+                headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ verificationStatus: nextStatus }),
+                cache: "no-store",
+              }
+            );
+            const syncPayload = await syncResponse.json().catch(() => ({}));
+            if (!syncResponse.ok) {
+              throw new Error(syncPayload?.error?.message || syncPayload?.message || "MAX Backend could not synchronise linked school applications.");
+            }
+            const synchronised = Number(syncPayload?.data?.synchronised ?? 0);
+            schoolSyncMessage = synchronised > 0
+              ? `${synchronised} linked school application(s) were ${nextStatus === "VERIFIED" ? "approved and activated" : "rejected"}.`
+              : "No pending school applications were linked to this organisation.";
+          } catch (syncError) {
+            schoolSyncFailed = true;
+            schoolSyncMessage = syncError instanceof Error ? syncError.message : "School approval synchronisation failed.";
+          }
+        }
+      }
+
+      const emailMessage = result.emailSent
+        ? "The organisation notification email was sent."
+        : "The organisation was updated, but its notification email could not be sent.";
       showToast({
-        title: nextStatus === "VERIFIED" ? "Organisation approved" : nextStatus === "REJECTED" ? "Organisation rejected" : "Review update sent",
-        description: result.emailSent ? "The organisation was updated and an email notification was sent." : "The review status was updated, but the notification email could not be sent.",
-        variant: result.emailSent ? "success" : "error",
+        title: schoolSyncFailed
+          ? "Organisation updated; school sync needs attention"
+          : nextStatus === "VERIFIED" ? "Organisation approved"
+          : nextStatus === "REJECTED" ? "Organisation rejected"
+          : "Review update sent",
+        description: [emailMessage, schoolSyncMessage].filter(Boolean).join(" "),
+        variant: schoolSyncFailed || !result.emailSent ? "error" : "success",
       });
       await loadData();
     } catch (err) {
