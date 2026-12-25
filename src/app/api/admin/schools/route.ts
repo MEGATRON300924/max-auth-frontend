@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const MAX_BACKEND_API_URL = (
-  process.env.MAX_BACKEND_API_URL || "https://api.max-ai.name.ng/beta/api/v1"
-).replace(/\/+$/, "");
+import { MAX_BACKEND_API_URL } from "@/lib/api/maxBackend";
 
 export async function GET(request: NextRequest) {
   const authorization = request.headers.get("authorization");
