@@ -13,7 +13,7 @@ export interface Device { id: string; deviceName: string | null; deviceType: str
 export interface Session { id: string; deviceId: string | null; device?: Device | null; userAgent: string | null; ipAddress: string | null; isRevoked: boolean; expiresAt: string; createdAt: string; lastUsedAt: string; }
 export interface LoginHistoryEntry { id: string; success: boolean; ipAddress: string | null; userAgent: string | null; reason: string | null; createdAt: string; }
 export interface AuditLogEntry { id: string; action: string; ipAddress: string | null; userAgent: string | null; metadata: Record<string, unknown> | null; createdAt: string; }
-export type ConnectedProvider = "GOOGLE" | "YOUTUBE_MUSIC" | "X" | "INSTAGRAM" | "SPOTIFY" | "DISCORD" | "GITHUB" | "MICROSOFT" | "TIKTOK";
+export type ConnectedProvider = "GOOGLE" | "YOUTUBE_MUSIC" | "X" | "INSTAGRAM" | "SPOTIFY" | "DISCORD" | "GITHUB" | "MICROSOFT" | "TIKTOK" | "SLACK";
 export type ConnectedAccountStatus = "CONNECTED" | "REAUTH_REQUIRED";
 export interface ConnectedAccount { id: string; provider: ConnectedProvider; providerAccountId: string; scope: string | null; tokenExpiresAt: string | null; status: ConnectedAccountStatus; statusReason: string | null; statusUpdatedAt: string | null; linkedAt: string; updatedAt: string; }
 export interface OAuthClient { id: string; clientId: string; name: string; redirectUris: string[]; scopes: string[]; isConfidential: boolean; isActive: boolean; createdAt: string; }
