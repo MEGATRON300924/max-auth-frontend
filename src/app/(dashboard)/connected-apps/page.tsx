@@ -388,7 +388,7 @@ export default function ConnectedAppsPage() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-ink">Slack</p>
-              <p className="text-xs text-ink-faint">Connect a Slack workspace so MAX can access approved channels, conversations and collaboration features.</p>
+              <p className="text-xs text-ink-faint">Link your Slack workspace to MAX. Review and approve the permissions requested by Slack during connection.</p>
               {slack && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(slack.linkedAt).toLocaleDateString()}</span><Badge variant="success">Workspace</Badge><Badge variant="success">Approved permissions</Badge></div>}
             </div>
             {slack ? (
@@ -473,7 +473,7 @@ export default function ConnectedAppsPage() {
 
       <div className="flex gap-3 rounded-2xl border border-success/15 bg-success/5 p-4">
         <Shield className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-        <p className="text-xs leading-5 text-ink-muted">Google, Microsoft, Spotify, Discord, GitHub, X, Instagram, and TikTok credentials are handled by MAX Auth. Connected Apps never receives third-party access or refresh tokens. Google Workspace access is limited to the scopes approved by the user.</p>
+        <p className="text-xs leading-5 text-ink-muted">Google, Microsoft, Spotify, Discord, Slack, GitHub, X, Instagram, and TikTok credentials are handled by MAX Auth. Connected Apps never receives third-party access or refresh tokens. Google Workspace access is limited to the scopes approved by the user.</p>
       </div>
 
       <Modal open={Boolean(unlinkId)} onClose={() => !busy && setUnlinkId(null)} title="Unlink account?" description="This removes the selected third-party connection from your MAX Account. You can connect it again later.">
