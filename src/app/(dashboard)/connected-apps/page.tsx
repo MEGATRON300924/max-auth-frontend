@@ -15,8 +15,17 @@ import type { ConnectedAccount, ConnectedProvider } from "@/types/api";
 import { GoogleConnectButton } from "@/components/auth/GoogleConnectButton";
 import { MaxHomeConnector } from "@/components/connected-apps/MaxHomeConnector";
 
-const futureProviders: { id: ConnectedProvider; name: string; description: string }[] = [
-
+const futureProviders: { id: string; name: string; description: string }[] = [
+  { id: "whatsapp", name: "WhatsApp Business", description: "Connect business messaging, approved templates and conversations." },
+  { id: "notion", name: "Notion", description: "Search and manage pages, notes and databases." },
+  { id: "slack", name: "Slack", description: "Connect workspace channels, messages and team collaboration." },
+  { id: "trello", name: "Trello", description: "Manage boards, lists, cards and project tasks." },
+  { id: "linear", name: "Linear", description: "Manage engineering issues, projects and cycles." },
+  { id: "paystack", name: "Paystack", description: "Connect merchant transactions and payment workflows securely." },
+  { id: "zoom", name: "Zoom", description: "Manage meetings, recordings and transcripts." },
+  { id: "figma", name: "Figma", description: "Access design files, projects and comments." },
+  { id: "canva", name: "Canva", description: "Create, find and export designs and assets." },
+  { id: "hubspot", name: "HubSpot", description: "Manage CRM contacts, companies, deals and tickets." },
 ];
 
 
