@@ -12,6 +12,7 @@ export const connectedAccountsApi = {
   googleCalendarConnect() { return apiClient.get<{ authorizationUrl: string }>("/connected-accounts/google/calendar/connect"); },
   youTubeMusicConnect() { return apiClient.get<{ authorizationUrl: string }>("/connected-accounts/google/youtube-music/connect"); },
   googleConnect(credential: string) { return apiClient.post<{ message: string }>("/auth/google/connect", { credential }); },
+  slackConnect() { return apiClient.get<{ authorizationUrl: string }>("/integrations/slack/connect"); },
   discordConnect() { return apiClient.get<{ authorizationUrl: string }>("/connected-accounts/discord/connect"); },
   discordMe() { return apiClient.get<{ profile: Record<string, unknown> }>("/connected-accounts/discord/me"); },
   discordGuilds() { return apiClient.get<{ guilds: Array<Record<string, unknown>> }>("/connected-accounts/discord/guilds"); },
