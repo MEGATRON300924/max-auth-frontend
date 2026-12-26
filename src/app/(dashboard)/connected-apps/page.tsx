@@ -166,6 +166,10 @@ export default function ConnectedAppsPage() {
       showToast({ title: "Connect Google", description: "Choose your Google account below to link it to MAX.", variant: "success" });
       setTimeout(() => document.getElementById("google-connect")?.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
     }
+    if (params.get("connect") === "notion") {
+      window.history.replaceState({}, "", "/connected-apps");
+      void connectNotion();
+    }
     if (params.get("connect") === "spotify") {
       window.history.replaceState({}, "", "/connected-apps");
       void connectSpotify();
