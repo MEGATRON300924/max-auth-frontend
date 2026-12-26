@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Link2, RefreshCw, Shield, Unlink, Clock3, Music2, House, MessageSquare } from "lucide-react";
+import { CheckCircle2, Link2, RefreshCw, Shield, Unlink, Clock3, Music2, House, MessageSquare, FileText } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +17,6 @@ import { MaxHomeConnector } from "@/components/connected-apps/MaxHomeConnector";
 
 const futureProviders: { id: string; name: string; description: string }[] = [
   { id: "whatsapp", name: "WhatsApp Business", description: "Connect business messaging, approved templates and conversations." },
-  { id: "notion", name: "Notion", description: "Search and manage pages, notes and databases." },
   { id: "trello", name: "Trello", description: "Manage boards, lists, cards and project tasks." },
   { id: "linear", name: "Linear", description: "Manage engineering issues, projects and cycles." },
   { id: "paystack", name: "Paystack", description: "Connect merchant transactions and payment workflows securely." },
@@ -67,6 +66,7 @@ export default function ConnectedAppsPage() {
   const youtubeMusic = useMemo(() => accounts.data?.find((a) => a.provider === "YOUTUBE_MUSIC") ?? null, [accounts.data]);
   const discord = useMemo(() => accounts.data?.find((a) => a.provider === "DISCORD") ?? null, [accounts.data]);
   const slack = useMemo(() => accounts.data?.find((a) => a.provider === "SLACK") ?? null, [accounts.data]);
+  const notion = useMemo(() => accounts.data?.find((a) => a.provider === "NOTION") ?? null, [accounts.data]);
   const microsoft = useMemo(() => accounts.data?.find((a) => a.provider === "MICROSOFT") ?? null, [accounts.data]);
   const github = useMemo(() => accounts.data?.find((a) => a.provider === "GITHUB") ?? null, [accounts.data]);
   const x = useMemo(() => accounts.data?.find((a) => a.provider === "X") ?? null, [accounts.data]);
@@ -81,6 +81,7 @@ export default function ConnectedAppsPage() {
     const youtubeMusicResult = params.get("youtube_music");
     const discordResult = params.get("discord");
     const slackResult = params.get("slack");
+    const notionResult = params.get("notion");
     const microsoftResult = params.get("microsoft");
     const githubResult = params.get("github");
     const xResult = params.get("x");
@@ -100,6 +101,14 @@ export default function ConnectedAppsPage() {
       window.history.replaceState({}, "", "/connected-apps");
     } else if (microsoftResult === "error") {
       showToast({ title: "Microsoft connection failed", description: "Microsoft could not be connected. You can safely try again.", variant: "error" });
+      window.history.replaceState({}, "", "/connected-apps");
+    }
+    if (notionResult === "connected") {
+      showToast({ title: "Notion connected", description: "Your Notion workspace is now linked to MAX.", variant: "success" });
+      accounts.refetch();
+      window.history.replaceState({}, "", "/connected-apps");
+    } else if (notionResult === "error") {
+      showToast({ title: "Notion connection failed", description: "Notion could not be connected. Check the Notion OAuth configuration and try again.", variant: "error" });
       window.history.replaceState({}, "", "/connected-apps");
     }
     if (slackResult === "connected") {
@@ -163,6 +172,14 @@ export default function ConnectedAppsPage() {
     }
   }, []);
 
+  async function connectNotion() {
+    try {
+      const { authorizationUrl } = await connectedAccountsApi.notionConnect();
+      window.location.assign(authorizationUrl);
+    } catch (err) {
+      showToast({ title: "Could not start Notion connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
+    }
+  }
   async function connectSlack() {
     try {
       const { authorizationUrl } = await connectedAccountsApi.slackConnect();
@@ -382,6 +399,21 @@ export default function ConnectedAppsPage() {
             ) : <Button size="sm" onClick={connectDiscord}><Link2 className="h-3.5 w-3.5" /> Connect Discord</Button>}
           </div>
 
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink"><FileText className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">Notion</p>
+              <p className="text-xs text-ink-faint">Connect your Notion workspace to search, read, create and update pages, and query databases you authorize.</p>
+              {notion && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(notion.linkedAt).toLocaleDateString()}</span><Badge variant="success">Pages</Badge><Badge variant="success">Databases</Badge><Badge variant="success">Read &amp; write</Badge></div>}
+            </div>
+            {notion ? (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={connectNotion} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
+                <ConnectionStatusBadge account={notion} />
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(notion.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+              </div>
+            ) : <Button size="sm" onClick={connectNotion}><Link2 className="h-3.5 w-3.5" /> Connect Notion</Button>}
+          </div>
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#4A154B]/10 text-[#611f69]">
               <MessageSquare className="h-5 w-5" />
