@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Link2, RefreshCw, Shield, Unlink, Clock3, Music2, House } from "lucide-react";
+import { CheckCircle2, Link2, RefreshCw, Shield, Unlink, Clock3, Music2, House, MessageSquare } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -18,7 +18,6 @@ import { MaxHomeConnector } from "@/components/connected-apps/MaxHomeConnector";
 const futureProviders: { id: string; name: string; description: string }[] = [
   { id: "whatsapp", name: "WhatsApp Business", description: "Connect business messaging, approved templates and conversations." },
   { id: "notion", name: "Notion", description: "Search and manage pages, notes and databases." },
-  { id: "slack", name: "Slack", description: "Connect workspace channels, messages and team collaboration." },
   { id: "trello", name: "Trello", description: "Manage boards, lists, cards and project tasks." },
   { id: "linear", name: "Linear", description: "Manage engineering issues, projects and cycles." },
   { id: "paystack", name: "Paystack", description: "Connect merchant transactions and payment workflows securely." },
@@ -67,6 +66,7 @@ export default function ConnectedAppsPage() {
   const spotify = useMemo(() => accounts.data?.find((a) => a.provider === "SPOTIFY") ?? null, [accounts.data]);
   const youtubeMusic = useMemo(() => accounts.data?.find((a) => a.provider === "YOUTUBE_MUSIC") ?? null, [accounts.data]);
   const discord = useMemo(() => accounts.data?.find((a) => a.provider === "DISCORD") ?? null, [accounts.data]);
+  const slack = useMemo(() => accounts.data?.find((a) => a.provider === "SLACK") ?? null, [accounts.data]);
   const microsoft = useMemo(() => accounts.data?.find((a) => a.provider === "MICROSOFT") ?? null, [accounts.data]);
   const github = useMemo(() => accounts.data?.find((a) => a.provider === "GITHUB") ?? null, [accounts.data]);
   const x = useMemo(() => accounts.data?.find((a) => a.provider === "X") ?? null, [accounts.data]);
@@ -80,6 +80,7 @@ export default function ConnectedAppsPage() {
     const googleCalendarResult = params.get("google_calendar");
     const youtubeMusicResult = params.get("youtube_music");
     const discordResult = params.get("discord");
+    const slackResult = params.get("slack");
     const microsoftResult = params.get("microsoft");
     const githubResult = params.get("github");
     const xResult = params.get("x");
@@ -99,6 +100,14 @@ export default function ConnectedAppsPage() {
       window.history.replaceState({}, "", "/connected-apps");
     } else if (microsoftResult === "error") {
       showToast({ title: "Microsoft connection failed", description: "Microsoft could not be connected. You can safely try again.", variant: "error" });
+      window.history.replaceState({}, "", "/connected-apps");
+    }
+    if (slackResult === "connected") {
+      showToast({ title: "Slack connected", description: "Your Slack workspace is now linked to MAX.", variant: "success" });
+      accounts.refetch();
+      window.history.replaceState({}, "", "/connected-apps");
+    } else if (slackResult === "error") {
+      showToast({ title: "Slack connection failed", description: "Slack could not be connected. Check the Slack app configuration and try again.", variant: "error" });
       window.history.replaceState({}, "", "/connected-apps");
     }
     if (discordResult === "connected") {
@@ -153,6 +162,15 @@ export default function ConnectedAppsPage() {
       void connectSpotify();
     }
   }, []);
+
+  async function connectSlack() {
+    try {
+      const { authorizationUrl } = await connectedAccountsApi.slackConnect();
+      window.location.assign(authorizationUrl);
+    } catch (err) {
+      showToast({ title: "Couldn't start Slack connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
+    }
+  }
 
   async function connectDiscord() {
     try {
@@ -362,6 +380,24 @@ export default function ConnectedAppsPage() {
                 <Button size="sm" variant="ghost" onClick={() => setUnlinkId(discord.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
               </div>
             ) : <Button size="sm" onClick={connectDiscord}><Link2 className="h-3.5 w-3.5" /> Connect Discord</Button>}
+          </div>
+
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#4A154B]/10 text-[#611f69]">
+              <MessageSquare className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">Slack</p>
+              <p className="text-xs text-ink-faint">Connect a Slack workspace so MAX can access approved channels, conversations and collaboration features.</p>
+              {slack && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(slack.linkedAt).toLocaleDateString()}</span><Badge variant="success">Workspace</Badge><Badge variant="success">Approved permissions</Badge></div>}
+            </div>
+            {slack ? (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={connectSlack} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
+                <ConnectionStatusBadge account={slack} />
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(slack.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+              </div>
+            ) : <Button size="sm" onClick={connectSlack}><Link2 className="h-3.5 w-3.5" /> Connect Slack</Button>}
           </div>
 
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
