@@ -242,7 +242,15 @@ export default function ConnectedAppsPage() {
       showToast({ title: "Could not start Notion connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
     }
   }
-  async function connectZoom() {\n    try { const { authorizationUrl } = await connectedAccountsApi.zoomConnect(); window.location.assign(authorizationUrl); }\n    catch (err) { showToast({ title: "Could not start Zoom connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" }); }\n  }\n\n  async function connectTrello() {
+  async function connectZoom() {
+    try {
+      const { authorizationUrl } = await connectedAccountsApi.zoomConnect();
+      window.location.assign(authorizationUrl);
+    } catch (err) {
+      showToast({ title: "Could not start Zoom connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
+    }
+  }
+
     try {
       const { authorizationUrl } = await connectedAccountsApi.trelloConnect();
       window.location.assign(authorizationUrl);
