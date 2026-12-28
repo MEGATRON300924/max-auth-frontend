@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { connectedAccountsApi } from "@/lib/api/security";
 
 export default function TrelloCallbackPage() {
   const [message, setMessage] = useState("Completing your secure Trello connection…");
   const [failed, setFailed] = useState(false);
+  const started = useRef(false);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     let active = true;
     const state = new URLSearchParams(window.location.search).get("state") || "";
     const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
