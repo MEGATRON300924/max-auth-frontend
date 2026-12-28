@@ -449,7 +449,7 @@ export default function ConnectedAppsPage() {
 
       {notice && <div className="rounded-2xl border border-warning/20 bg-warning/5 p-4 text-sm text-ink-muted">{notice}</div>}
 
-      {(show("Google", google) || show("Microsoft", microsoft) || show("Notion", notion) || show("Slack", slack) || show("Linear", linear) || show("Trello", trello) || (filter === "all" && futureProviders.some((p) => p.category === "productivity" && matchesQuery(p.name)))) && (
+      {(show("Google", google) || show("Microsoft", microsoft) || show("Notion", notion) || show("Slack", slack) || show("Linear", linear) || show("Trello", trello) || show("Zoom", zoom) || (filter === "all" && futureProviders.some((p) => p.category === "productivity" && matchesQuery(p.name)))) && (
         <section aria-labelledby="cat-productivity" className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2 px-1">
             <div>
