@@ -251,6 +251,7 @@ export default function ConnectedAppsPage() {
     }
   }
 
+  async function connectTrello() {
     try {
       const { authorizationUrl } = await connectedAccountsApi.trelloConnect();
       window.location.assign(authorizationUrl);
