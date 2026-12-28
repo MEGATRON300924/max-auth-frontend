@@ -23,6 +23,13 @@ const futureProviders: { id: string; name: string; description: string }[] = [
   { id: "figma", name: "Figma", description: "Access design files, projects and comments." },
   { id: "canva", name: "Canva", description: "Create, find and export designs and assets." },
   { id: "hubspot", name: "HubSpot", description: "Manage CRM contacts, companies, deals and tickets." },
+  { id: "gitlab", name: "GitLab", description: "Connect repositories, merge requests, issues and CI pipelines." },
+  { id: "vercel", name: "Vercel", description: "Connect projects, deployments, build logs and domains." },
+  { id: "supabase", name: "Supabase", description: "Connect projects, database schemas and authorised operations." },
+  { id: "render", name: "Render", description: "Connect services, deploys, logs and infrastructure." },
+  { id: "cloudflare", name: "Cloudflare", description: "Connect DNS zones, Workers and infrastructure." },
+  { id: "google_classroom", name: "Google Classroom", description: "Connect courses, coursework and assignments." },
+  { id: "moodle", name: "Moodle", description: "Connect courses, learning resources and activities." },
 ];
 
 
