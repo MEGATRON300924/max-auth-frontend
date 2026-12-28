@@ -15,6 +15,7 @@ export const connectedAccountsApi = {
   slackConnect() { return apiClient.get<{ authorizationUrl: string }>("/integrations/slack/connect"); },
   notionConnect() { return apiClient.get<{ authorizationUrl: string }>("/integrations/notion/connect"); },
   linearConnect() { return apiClient.get<{ authorizationUrl: string }>("/integrations/linear/connect"); },
+  trelloConnect() { return apiClient.get<{ authorizationUrl: string }>("/integrations/trello/connect"); },
   discordConnect() { return apiClient.get<{ authorizationUrl: string }>("/connected-accounts/discord/connect"); },
   discordMe() { return apiClient.get<{ profile: Record<string, unknown> }>("/connected-accounts/discord/me"); },
   discordGuilds() { return apiClient.get<{ guilds: Array<Record<string, unknown>> }>("/connected-accounts/discord/guilds"); },

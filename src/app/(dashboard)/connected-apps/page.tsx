@@ -17,7 +17,6 @@ import { MaxHomeConnector } from "@/components/connected-apps/MaxHomeConnector";
 
 const futureProviders: { id: string; name: string; description: string }[] = [
   { id: "whatsapp", name: "WhatsApp Business", description: "Connect business messaging, approved templates and conversations." },
-  { id: "trello", name: "Trello", description: "Manage boards, lists, cards and project tasks." },
   { id: "paystack", name: "Paystack", description: "Connect merchant transactions and payment workflows securely." },
   { id: "zoom", name: "Zoom", description: "Manage meetings, recordings and transcripts." },
   { id: "figma", name: "Figma", description: "Access design files, projects and comments." },
@@ -74,6 +73,7 @@ export default function ConnectedAppsPage() {
   const slack = useMemo(() => accounts.data?.find((a) => a.provider === "SLACK") ?? null, [accounts.data]);
   const notion = useMemo(() => accounts.data?.find((a) => a.provider === "NOTION") ?? null, [accounts.data]);
   const linear = useMemo(() => accounts.data?.find((a) => a.provider === "LINEAR") ?? null, [accounts.data]);
+  const trello = useMemo(() => accounts.data?.find((a) => a.provider === "TRELLO") ?? null, [accounts.data]);
   const microsoft = useMemo(() => accounts.data?.find((a) => a.provider === "MICROSOFT") ?? null, [accounts.data]);
   const github = useMemo(() => accounts.data?.find((a) => a.provider === "GITHUB") ?? null, [accounts.data]);
   const x = useMemo(() => accounts.data?.find((a) => a.provider === "X") ?? null, [accounts.data]);
@@ -90,6 +90,7 @@ export default function ConnectedAppsPage() {
     const slackResult = params.get("slack");
     const notionResult = params.get("notion");
     const linearResult = params.get("linear");
+    const trelloResult = params.get("trello");
     const microsoftResult = params.get("microsoft");
     const githubResult = params.get("github");
     const xResult = params.get("x");
@@ -111,6 +112,8 @@ export default function ConnectedAppsPage() {
       showToast({ title: "Microsoft connection failed", description: "Microsoft could not be connected. You can safely try again.", variant: "error" });
       window.history.replaceState({}, "", "/connected-apps");
     }
+    if (trelloResult === "connected") { showToast({ title: "Trello connected", description: "Your Trello account is now linked to MAX.", variant: "success" }); accounts.refetch(); window.history.replaceState({}, "", "/connected-apps"); }
+    else if (trelloResult === "error") { showToast({ title: "Trello connection failed", description: "Trello could not be connected. Check the Trello app configuration and try again.", variant: "error" }); window.history.replaceState({}, "", "/connected-apps"); }
     if (linearResult === "connected") {
       showToast({ title: "Linear connected", description: "Your Linear account is now linked to MAX.", variant: "success" });
       accounts.refetch();
@@ -204,6 +207,15 @@ export default function ConnectedAppsPage() {
       showToast({ title: "Could not start Notion connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
     }
   }
+  async function connectTrello() {
+    try {
+      const { authorizationUrl } = await connectedAccountsApi.trelloConnect();
+      window.location.assign(authorizationUrl);
+    } catch (err) {
+      showToast({ title: "Could not start Trello connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
+    }
+  }
+
   async function connectLinear() {
     try {
       const { authorizationUrl } = await connectedAccountsApi.linearConnect();
@@ -529,6 +541,12 @@ export default function ConnectedAppsPage() {
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink-muted"><Link2 className="h-5 w-5" /></div>
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Linear</p><p className="text-xs text-ink-faint">Manage engineering issues, projects, cycles and comments.</p></div>
             {linear ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={linear} /><Button size="sm" variant="secondary" onClick={connectLinear} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(linear.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectLinear} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Linear</Button>}
+          </div>
+
+          <div className="flex items-center gap-4 p-5">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink-muted"><Link2 className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Trello</p><p className="text-xs text-ink-faint">Manage boards, lists, cards, comments and due dates from MAX.</p></div>
+            {trello ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={trello} /><Button size="sm" variant="secondary" onClick={connectTrello} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(trello.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectTrello} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Trello</Button>}
           </div>
 
           {futureProviders.map((p) => (
