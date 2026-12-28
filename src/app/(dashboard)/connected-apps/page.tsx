@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Link2, RefreshCw, Shield, Unlink, Clock3, Music2, House, MessageSquare, FileText } from "lucide-react";
+import { CheckCircle2, Search, Link2, RefreshCw, Shield, Unlink, Clock3, Music2, House, FileText } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -15,22 +15,34 @@ import type { ConnectedAccount, ConnectedProvider } from "@/types/api";
 import { GoogleConnectButton } from "@/components/auth/GoogleConnectButton";
 import { MaxHomeConnector } from "@/components/connected-apps/MaxHomeConnector";
 
-const futureProviders: { id: string; name: string; description: string }[] = [
-  { id: "whatsapp", name: "WhatsApp Business", description: "Connect business messaging, approved templates and conversations." },
-  { id: "paystack", name: "Paystack", description: "Connect merchant transactions and payment workflows securely." },
-  { id: "zoom", name: "Zoom", description: "Manage meetings, recordings and transcripts." },
-  { id: "figma", name: "Figma", description: "Access design files, projects and comments." },
-  { id: "canva", name: "Canva", description: "Create, find and export designs and assets." },
-  { id: "hubspot", name: "HubSpot", description: "Manage CRM contacts, companies, deals and tickets." },
-  { id: "gitlab", name: "GitLab", description: "Connect repositories, merge requests, issues and CI pipelines." },
-  { id: "vercel", name: "Vercel", description: "Connect projects, deployments, build logs and domains." },
-  { id: "supabase", name: "Supabase", description: "Connect projects, database schemas and authorised operations." },
-  { id: "render", name: "Render", description: "Connect services, deploys, logs and infrastructure." },
-  { id: "cloudflare", name: "Cloudflare", description: "Connect DNS zones, Workers and infrastructure." },
-  { id: "google_classroom", name: "Google Classroom", description: "Connect courses, coursework and assignments." },
-  { id: "moodle", name: "Moodle", description: "Connect courses, learning resources and activities." },
+const futureProviders: { id: string; category: string; name: string; description: string }[] = [
+  { id: "whatsapp", category: "social", name: "WhatsApp Business", description: "Connect business messaging, approved templates and conversations." },
+  { id: "paystack", category: "business", name: "Paystack", description: "Connect merchant transactions and payment workflows securely." },
+  { id: "zoom", category: "productivity", name: "Zoom", description: "Manage meetings, recordings and transcripts." },
+  { id: "figma", category: "design", name: "Figma", description: "Access design files, projects and comments." },
+  { id: "canva", category: "design", name: "Canva", description: "Create, find and export designs and assets." },
+  { id: "hubspot", category: "business", name: "HubSpot", description: "Manage CRM contacts, companies, deals and tickets." },
+  { id: "gitlab", category: "developer", name: "GitLab", description: "Connect repositories, merge requests, issues and CI pipelines." },
+  { id: "vercel", category: "developer", name: "Vercel", description: "Connect projects, deployments, build logs and domains." },
+  { id: "supabase", category: "developer", name: "Supabase", description: "Connect projects, database schemas and authorised operations." },
+  { id: "render", category: "developer", name: "Render", description: "Connect services, deploys, logs and infrastructure." },
+  { id: "cloudflare", category: "developer", name: "Cloudflare", description: "Connect DNS zones, Workers and infrastructure." },
+  { id: "google_classroom", category: "education", name: "Google Classroom", description: "Connect courses, coursework and assignments." },
+  { id: "moodle", category: "education", name: "Moodle", description: "Connect courses, learning resources and activities." },
 ];
 
+
+const brandIcons = new Map<string, string>([
+  ["whatsapp", "whatsapp"], ["zoom", "zoom"], ["figma", "figma"], ["canva", "canva"], ["hubspot", "hubspot"], ["gitlab", "gitlab"],
+  ["vercel", "vercel"], ["supabase", "supabase"], ["render", "render"], ["cloudflare", "cloudflare"], ["google_classroom", "googleclassroom"], ["moodle", "moodle"],
+]);
+
+type StatusFilter = "all" | "connected" | "attention";
+const statusFilters: { id: StatusFilter; label: string }[] = [
+  { id: "all", label: "All apps" },
+  { id: "connected", label: "Connected" },
+  { id: "attention", label: "Needs attention" },
+];
 
 function ConnectionStatusBadge({ account }: { account: ConnectedAccount }) {
   if (account.status === "REAUTH_REQUIRED") {
@@ -58,6 +70,8 @@ export default function ConnectedAppsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [unlinkId, setUnlinkId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<StatusFilter>("all");
 
   const google = useMemo(() => accounts.data?.find((a) => a.provider === "GOOGLE") ?? null, [accounts.data]);
   const googleScopes = new Set(google?.scope?.split(/\s+/).filter(Boolean));
@@ -79,6 +93,24 @@ export default function ConnectedAppsPage() {
   const x = useMemo(() => accounts.data?.find((a) => a.provider === "X") ?? null, [accounts.data]);
   const instagram = useMemo(() => accounts.data?.find((a) => a.provider === "INSTAGRAM") ?? null, [accounts.data]);
   const tiktok = useMemo(() => accounts.data?.find((a) => a.provider === "TIKTOK") ?? null, [accounts.data]);
+
+  const normalisedQuery = query.trim().toLowerCase();
+  const matchesQuery = (name: string) => !normalisedQuery || name.toLowerCase().includes(normalisedQuery);
+  const show = (name: string, account: ConnectedAccount | null) => {
+    if (!matchesQuery(name)) return false;
+    if (filter === "connected") return Boolean(account);
+    if (filter === "attention") return account?.status === "REAUTH_REQUIRED";
+    return true;
+  };
+  const liveApps: [string, ConnectedAccount | null][] = [
+    ["Google", google], ["Microsoft", microsoft], ["Notion", notion], ["Slack", slack], ["Linear", linear], ["Trello", trello],
+    ["Spotify", spotify], ["YouTube Music", youtubeMusic], ["Discord", discord], ["X", x], ["Instagram", instagram], ["TikTok", tiktok], ["GitHub", github],
+  ];
+  const connectedCount = liveApps.filter(([, a]) => a).length;
+  const attentionCount = liveApps.filter(([, a]) => a?.status === "REAUTH_REQUIRED").length;
+  const comingSoonCount = futureProviders.length;
+  const hasVisibleApp = liveApps.some(([name, a]) => show(name, a)) || (filter === "all" && futureProviders.some((p) => matchesQuery(p.name)));
+  const noResults = !accounts.isLoading && !hasVisibleApp;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -341,6 +373,49 @@ export default function ConnectedAppsPage() {
     <div className="space-y-6">
       <PageHeader title="Connected Apps" description="Control third-party services connected to your MAX Account." />
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: "Connected", value: connectedCount, hint: "Apps linked to your MAX Account" },
+          { label: "Needs attention", value: attentionCount, hint: attentionCount ? "Reconnect to restore access" : "Everything is working" },
+          { label: "Coming soon", value: comingSoonCount, hint: "Integrations being built" },
+        ].map((stat) => (
+          <Card key={stat.label} className="rounded-2xl">
+            <CardContent className="p-5">
+              <p className="text-xs font-semibold text-ink-faint">{stat.label}</p>
+              <p className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink">{accounts.isLoading ? "–" : stat.value}</p>
+              <p className="mt-0.5 text-xs text-ink-faint">{stat.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search apps"
+            aria-label="Search connected apps"
+            className="h-10 w-full rounded-full border border-glass-border bg-base-raised pl-10 pr-4 text-sm text-ink placeholder:text-ink-faint focus:border-ink-faint focus:outline-none"
+          />
+        </div>
+        <div role="group" aria-label="Filter apps" className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
+          {statusFilters.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition ${filter === f.id ? "border-ink bg-ink text-[rgb(var(--base))]" : "border-glass-border bg-base-raised text-ink-muted hover:text-ink"}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <MaxHomeConnector />
 
       <Card>
@@ -371,8 +446,17 @@ export default function ConnectedAppsPage() {
 
       {notice && <div className="rounded-2xl border border-warning/20 bg-warning/5 p-4 text-sm text-ink-muted">{notice}</div>}
 
-      <Card>
-        <CardContent className="divide-y divide-glass-border p-0">
+      {(show("Google", google) || show("Microsoft", microsoft) || show("Notion", notion) || show("Slack", slack) || show("Linear", linear) || show("Trello", trello) || (filter === "all" && futureProviders.some((p) => p.category === "productivity" && matchesQuery(p.name)))) && (
+        <section aria-labelledby="cat-productivity" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="cat-productivity" className="font-display text-sm font-semibold tracking-tight text-ink">Productivity &amp; workspace</h2>
+              <p className="text-xs text-ink-faint">Calendars, mail, files, notes and task boards MAX can work with.</p>
+            </div>
+          </div>
+          <Card>
+            <CardContent className="divide-y divide-glass-border p-0">
+          {show("Google", google) && (
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#4285F4]/10"><img src="/brands/google.svg" alt="" className="h-5 w-5" /></div>
             <div className="min-w-0 flex-1">
@@ -394,88 +478,8 @@ export default function ConnectedAppsPage() {
               <GoogleConnectButton onConnected={async () => { await accounts.refetch(); showToast({ title: "Google connected", description: "Your Google identity is now linked to your MAX Account.", variant: "success" }); }} />
             )}
           </div>
-
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#1ed760]/10"><img src="/brands/spotify.svg" alt="" className="h-5 w-5" /></div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink">Spotify</p>
-              <p className="text-xs text-ink-faint">Music profile and Spotify permissions approved through Spotify OAuth.</p>
-              {spotify && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-faint"><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{expiryLabel(spotify.tokenExpiresAt)}</span><span>Linked {new Date(spotify.linkedAt).toLocaleDateString()}</span></div>}
-            </div>
-            {spotify ? (
-              <div className="flex flex-wrap gap-2">
-                {spotify.status === "REAUTH_REQUIRED" ? <Button size="sm" onClick={connectSpotify} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect Spotify</Button> : <Button size="sm" variant="secondary" onClick={refreshSpotify} isLoading={busy}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>}
-                <ConnectionStatusBadge account={spotify} />
-                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(spotify.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
-              </div>
-            ) : <Button size="sm" onClick={connectSpotify}><Link2 className="h-3.5 w-3.5" /> Connect Spotify</Button>}
-          </div>
-
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FF0033]/10 text-[#FF4D67]"><Music2 className="h-5 w-5" /></div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink">YouTube Music</p>
-              <p className="text-xs text-ink-faint">Link your Google account for YouTube-powered music discovery and account-aware recommendations. Playback in MAX uses the official YouTube player.</p>
-              {youtubeMusic && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-faint"><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{expiryLabel(youtubeMusic.tokenExpiresAt)}</span><span>Linked {new Date(youtubeMusic.linkedAt).toLocaleDateString()}</span></div>}
-            </div>
-            {youtubeMusic ? (
-              <div className="flex flex-wrap gap-2">
-                <ConnectionStatusBadge account={youtubeMusic} />
-                <Button size="sm" variant="secondary" onClick={connectYouTubeMusic} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
-                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(youtubeMusic.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
-              </div>
-            ) : <Button size="sm" onClick={connectYouTubeMusic}><Link2 className="h-3.5 w-3.5" /> Connect YouTube Music</Button>}
-          </div>
-
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#5865F2]/10"><img src="/brands/discord.svg" alt="" className="h-5 w-5" /></div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink">Discord</p>
-              <p className="text-xs text-ink-faint">Connect your Discord identity, profile, and server memberships with permissions you approve.</p>
-              {discord && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-faint"><span>Linked {new Date(discord.linkedAt).toLocaleDateString()}</span><Badge variant="success">Identity</Badge><Badge variant="success">Servers</Badge></div>}
-            </div>
-            {discord ? (
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="secondary" onClick={connectDiscord} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
-                <ConnectionStatusBadge account={discord} />
-                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(discord.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
-              </div>
-            ) : <Button size="sm" onClick={connectDiscord}><Link2 className="h-3.5 w-3.5" /> Connect Discord</Button>}
-          </div>
-
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink"><FileText className="h-5 w-5" /></div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink">Notion</p>
-              <p className="text-xs text-ink-faint">Connect your Notion workspace to search, read, create and update pages, and query databases you authorize.</p>
-              {notion && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(notion.linkedAt).toLocaleDateString()}</span><Badge variant="success">Pages</Badge><Badge variant="success">Databases</Badge><Badge variant="success">Read &amp; write</Badge></div>}
-            </div>
-            {notion ? (
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="secondary" onClick={connectNotion} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
-                <ConnectionStatusBadge account={notion} />
-                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(notion.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
-              </div>
-            ) : <Button size="sm" onClick={connectNotion}><Link2 className="h-3.5 w-3.5" /> Connect Notion</Button>}
-          </div>
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#4A154B]/10 text-[#611f69]">
-              <MessageSquare className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink">Slack</p>
-              <p className="text-xs text-ink-faint">Link your Slack workspace to MAX. Review and approve the permissions requested by Slack during connection.</p>
-              {slack && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(slack.linkedAt).toLocaleDateString()}</span><Badge variant="success">Workspace</Badge><Badge variant="success">Approved permissions</Badge></div>}
-            </div>
-            {slack ? (
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="secondary" onClick={connectSlack} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
-                <ConnectionStatusBadge account={slack} />
-                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(slack.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
-              </div>
-            ) : <Button size="sm" onClick={connectSlack}><Link2 className="h-3.5 w-3.5" /> Connect Slack</Button>}
-          </div>
-
+          )}
+          {show("Microsoft", microsoft) && (
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#2563EB]/10"><img src="/brands/microsoft.svg" alt="" className="h-5 w-5" /></div>
             <div className="min-w-0 flex-1">
@@ -491,23 +495,151 @@ export default function ConnectedAppsPage() {
               </div>
             ) : <Button size="sm" onClick={connectMicrosoft}><Link2 className="h-3.5 w-3.5" /> Connect Microsoft</Button>}
           </div>
-
+          )}
+          {show("Notion", notion) && (
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink/10"><img src="/brands/github.svg" alt="" className="h-5 w-5 dark:invert" /></div>
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink"><FileText className="h-5 w-5" /></div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink">GitHub</p>
-              <p className="text-xs text-ink-faint">Connect your GitHub identity so MAX can use the GitHub permissions granted to your MAX connection.</p>
-              {github && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(github.linkedAt).toLocaleDateString()}</span><Badge variant="success">Identity</Badge><Badge variant="success">Repositories</Badge></div>}
+              <p className="text-sm font-semibold text-ink">Notion</p>
+              <p className="text-xs text-ink-faint">Connect your Notion workspace to search, read, create and update pages, and query databases you authorize.</p>
+              {notion && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(notion.linkedAt).toLocaleDateString()}</span><Badge variant="success">Pages</Badge><Badge variant="success">Databases</Badge><Badge variant="success">Read &amp; write</Badge></div>}
             </div>
-            {github ? (
+            {notion ? (
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="secondary" onClick={connectGithub} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
-                <ConnectionStatusBadge account={github} />
-                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(github.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+                <Button size="sm" variant="secondary" onClick={connectNotion} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
+                <ConnectionStatusBadge account={notion} />
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(notion.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
               </div>
-            ) : <Button size="sm" onClick={connectGithub}><Link2 className="h-3.5 w-3.5" /> Connect GitHub</Button>}
+            ) : <Button size="sm" onClick={connectNotion}><Link2 className="h-3.5 w-3.5" /> Connect Notion</Button>}
           </div>
+          )}
+          {show("Slack", slack) && (
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5"><img src="/brands/slack.svg" alt="" className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">Slack</p>
+              <p className="text-xs text-ink-faint">Link your Slack workspace to MAX. Review and approve the permissions requested by Slack during connection.</p>
+              {slack && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(slack.linkedAt).toLocaleDateString()}</span><Badge variant="success">Workspace</Badge><Badge variant="success">Approved permissions</Badge></div>}
+            </div>
+            {slack ? (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={connectSlack} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
+                <ConnectionStatusBadge account={slack} />
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(slack.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+              </div>
+            ) : <Button size="sm" onClick={connectSlack}><Link2 className="h-3.5 w-3.5" /> Connect Slack</Button>}
+          </div>
+          )}
+          {show("Linear", linear) && (
+          <div className="flex items-center gap-4 p-5">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink-muted"><Link2 className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Linear</p><p className="text-xs text-ink-faint">Manage engineering issues, projects, cycles and comments.</p></div>
+            {linear ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={linear} /><Button size="sm" variant="secondary" onClick={connectLinear} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(linear.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectLinear} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Linear</Button>}
+          </div>
+          )}
+          {show("Trello", trello) && (
+          <div className="flex items-center gap-4 p-5">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#0052CC]/10"><img src="/brands/trello.svg" alt="" className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Trello</p><p className="text-xs text-ink-faint">Manage boards, lists, cards, comments and due dates from MAX.</p></div>
+            {trello ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={trello} /><Button size="sm" variant="secondary" onClick={connectTrello} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(trello.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectTrello} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Trello</Button>}
+          </div>
+          )}
+          {filter === "all" && futureProviders.filter((p) => p.category === "productivity" && matchesQuery(p.name)).map((p) => (
+            <div key={p.id} className="flex items-center gap-4 p-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5">{brandIcons.has(p.id) ? <img src={`/brands/${brandIcons.get(p.id)}.svg`} alt="" className="h-5 w-5" /> : <Link2 className="h-5 w-5 text-ink-muted" />}</div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="text-xs text-ink-faint">{p.description}</p></div>
+              <Badge variant="neutral">Coming soon</Badge>
+            </div>
+          ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
 
+      {(show("Spotify", spotify) || show("YouTube Music", youtubeMusic) || (filter === "all" && futureProviders.some((p) => p.category === "music" && matchesQuery(p.name)))) && (
+        <section aria-labelledby="cat-music" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="cat-music" className="font-display text-sm font-semibold tracking-tight text-ink">Music &amp; entertainment</h2>
+              <p className="text-xs text-ink-faint">Music accounts for discovery, recommendations and playback.</p>
+            </div>
+          </div>
+          <Card>
+            <CardContent className="divide-y divide-glass-border p-0">
+          {show("Spotify", spotify) && (
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#1ed760]/10"><img src="/brands/spotify.svg" alt="" className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">Spotify</p>
+              <p className="text-xs text-ink-faint">Music profile and Spotify permissions approved through Spotify OAuth.</p>
+              {spotify && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-faint"><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{expiryLabel(spotify.tokenExpiresAt)}</span><span>Linked {new Date(spotify.linkedAt).toLocaleDateString()}</span></div>}
+            </div>
+            {spotify ? (
+              <div className="flex flex-wrap gap-2">
+                {spotify.status === "REAUTH_REQUIRED" ? <Button size="sm" onClick={connectSpotify} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect Spotify</Button> : <Button size="sm" variant="secondary" onClick={refreshSpotify} isLoading={busy}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>}
+                <ConnectionStatusBadge account={spotify} />
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(spotify.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+              </div>
+            ) : <Button size="sm" onClick={connectSpotify}><Link2 className="h-3.5 w-3.5" /> Connect Spotify</Button>}
+          </div>
+          )}
+          {show("YouTube Music", youtubeMusic) && (
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FF0033]/10 text-[#FF4D67]"><Music2 className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">YouTube Music</p>
+              <p className="text-xs text-ink-faint">Link your Google account for YouTube-powered music discovery and account-aware recommendations. Playback in MAX uses the official YouTube player.</p>
+              {youtubeMusic && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-faint"><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{expiryLabel(youtubeMusic.tokenExpiresAt)}</span><span>Linked {new Date(youtubeMusic.linkedAt).toLocaleDateString()}</span></div>}
+            </div>
+            {youtubeMusic ? (
+              <div className="flex flex-wrap gap-2">
+                <ConnectionStatusBadge account={youtubeMusic} />
+                <Button size="sm" variant="secondary" onClick={connectYouTubeMusic} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(youtubeMusic.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+              </div>
+            ) : <Button size="sm" onClick={connectYouTubeMusic}><Link2 className="h-3.5 w-3.5" /> Connect YouTube Music</Button>}
+          </div>
+          )}
+          {filter === "all" && futureProviders.filter((p) => p.category === "music" && matchesQuery(p.name)).map((p) => (
+            <div key={p.id} className="flex items-center gap-4 p-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5">{brandIcons.has(p.id) ? <img src={`/brands/${brandIcons.get(p.id)}.svg`} alt="" className="h-5 w-5" /> : <Link2 className="h-5 w-5 text-ink-muted" />}</div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="text-xs text-ink-faint">{p.description}</p></div>
+              <Badge variant="neutral">Coming soon</Badge>
+            </div>
+          ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {(show("Discord", discord) || show("X", x) || show("Instagram", instagram) || show("TikTok", tiktok) || (filter === "all" && futureProviders.some((p) => p.category === "social" && matchesQuery(p.name)))) && (
+        <section aria-labelledby="cat-social" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="cat-social" className="font-display text-sm font-semibold tracking-tight text-ink">Social &amp; communication</h2>
+              <p className="text-xs text-ink-faint">Community and social accounts you choose to link.</p>
+            </div>
+          </div>
+          <Card>
+            <CardContent className="divide-y divide-glass-border p-0">
+          {show("Discord", discord) && (
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#5865F2]/10"><img src="/brands/discord.svg" alt="" className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">Discord</p>
+              <p className="text-xs text-ink-faint">Connect your Discord identity, profile, and server memberships with permissions you approve.</p>
+              {discord && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-faint"><span>Linked {new Date(discord.linkedAt).toLocaleDateString()}</span><Badge variant="success">Identity</Badge><Badge variant="success">Servers</Badge></div>}
+            </div>
+            {discord ? (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={connectDiscord} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
+                <ConnectionStatusBadge account={discord} />
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(discord.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+              </div>
+            ) : <Button size="sm" onClick={connectDiscord}><Link2 className="h-3.5 w-3.5" /> Connect Discord</Button>}
+          </div>
+          )}
+          {show("X", x) && (
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink/10"><img src="/brands/x.svg" alt="" className="h-5 w-5 dark:invert" /></div>
             <div className="min-w-0 flex-1">
@@ -523,41 +655,149 @@ export default function ConnectedAppsPage() {
               </div>
             ) : <Button size="sm" onClick={connectX}><Link2 className="h-3.5 w-3.5" /> Connect X</Button>}
           </div>
-
+          )}
+          {show("Instagram", instagram) && (
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-pink-500/10"><img src="/brands/instagram.svg" alt="" className="h-5 w-5" /></div>
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Instagram</p><p className="text-xs text-ink-faint">Connect an Instagram professional account through Instagram Login.</p>{instagram && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(instagram.linkedAt).toLocaleDateString()}</span><Badge variant="success">Profile</Badge></div>}</div>
             {instagram ? <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={connectInstagram} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
                 <ConnectionStatusBadge account={instagram} /><Button size="sm" variant="ghost" onClick={() => setUnlinkId(instagram.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectInstagram}><Link2 className="h-3.5 w-3.5" /> Connect Instagram</Button>}
           </div>
+          )}
+          {show("TikTok", tiktok) && (
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-black/10"><img src="/brands/tiktok.svg" alt="" className="h-5 w-5 dark:invert" /></div>
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">TikTok</p><p className="text-xs text-ink-faint">Connect TikTok to let MAX use your approved profile and public video permissions.</p>{tiktok && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(tiktok.linkedAt).toLocaleDateString()}</span><Badge variant="success">Profile</Badge><Badge variant="success">Videos</Badge></div>}</div>
             {tiktok ? <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={refreshTikTok} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button><Button size="sm" variant="secondary" onClick={connectTikTok} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
                 <ConnectionStatusBadge account={tiktok} /><Button size="sm" variant="ghost" onClick={() => setUnlinkId(tiktok.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectTikTok}><Link2 className="h-3.5 w-3.5" /> Connect TikTok</Button>}
           </div>
-
-          <div className="flex items-center gap-4 p-5">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink-muted"><Link2 className="h-5 w-5" /></div>
-            <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Linear</p><p className="text-xs text-ink-faint">Manage engineering issues, projects, cycles and comments.</p></div>
-            {linear ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={linear} /><Button size="sm" variant="secondary" onClick={connectLinear} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(linear.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectLinear} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Linear</Button>}
-          </div>
-
-          <div className="flex items-center gap-4 p-5">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink-muted"><Link2 className="h-5 w-5" /></div>
-            <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Trello</p><p className="text-xs text-ink-faint">Manage boards, lists, cards, comments and due dates from MAX.</p></div>
-            {trello ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={trello} /><Button size="sm" variant="secondary" onClick={connectTrello} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(trello.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectTrello} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Trello</Button>}
-          </div>
-
-          {futureProviders.map((p) => (
-            <div key={p.id} className="flex items-center gap-4 p-5 opacity-80">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-ink-muted"><Link2 className="h-5 w-5" /></div>
+          )}
+          {filter === "all" && futureProviders.filter((p) => p.category === "social" && matchesQuery(p.name)).map((p) => (
+            <div key={p.id} className="flex items-center gap-4 p-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5">{brandIcons.has(p.id) ? <img src={`/brands/${brandIcons.get(p.id)}.svg`} alt="" className="h-5 w-5" /> : <Link2 className="h-5 w-5 text-ink-muted" />}</div>
               <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="text-xs text-ink-faint">{p.description}</p></div>
               <Badge variant="neutral">Coming soon</Badge>
             </div>
           ))}
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {(show("GitHub", github) || (filter === "all" && futureProviders.some((p) => p.category === "developer" && matchesQuery(p.name)))) && (
+        <section aria-labelledby="cat-developer" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="cat-developer" className="font-display text-sm font-semibold tracking-tight text-ink">Developer tools</h2>
+              <p className="text-xs text-ink-faint">Code hosting, deployment and infrastructure.</p>
+            </div>
+          </div>
+          <Card>
+            <CardContent className="divide-y divide-glass-border p-0">
+          {show("GitHub", github) && (
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink/10"><img src="/brands/github.svg" alt="" className="h-5 w-5 dark:invert" /></div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink">GitHub</p>
+              <p className="text-xs text-ink-faint">Connect your GitHub identity so MAX can use the GitHub permissions granted to your MAX connection.</p>
+              {github && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(github.linkedAt).toLocaleDateString()}</span><Badge variant="success">Identity</Badge><Badge variant="success">Repositories</Badge></div>}
+            </div>
+            {github ? (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={connectGithub} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button>
+                <ConnectionStatusBadge account={github} />
+                <Button size="sm" variant="ghost" onClick={() => setUnlinkId(github.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button>
+              </div>
+            ) : <Button size="sm" onClick={connectGithub}><Link2 className="h-3.5 w-3.5" /> Connect GitHub</Button>}
+          </div>
+          )}
+          {filter === "all" && futureProviders.filter((p) => p.category === "developer" && matchesQuery(p.name)).map((p) => (
+            <div key={p.id} className="flex items-center gap-4 p-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5">{brandIcons.has(p.id) ? <img src={`/brands/${brandIcons.get(p.id)}.svg`} alt="" className="h-5 w-5" /> : <Link2 className="h-5 w-5 text-ink-muted" />}</div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="text-xs text-ink-faint">{p.description}</p></div>
+              <Badge variant="neutral">Coming soon</Badge>
+            </div>
+          ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {((filter === "all" && futureProviders.some((p) => p.category === "design" && matchesQuery(p.name)))) && (
+        <section aria-labelledby="cat-design" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="cat-design" className="font-display text-sm font-semibold tracking-tight text-ink">Design</h2>
+              <p className="text-xs text-ink-faint">Design files, assets and collaboration.</p>
+            </div>
+          </div>
+          <Card>
+            <CardContent className="divide-y divide-glass-border p-0">
+
+          {filter === "all" && futureProviders.filter((p) => p.category === "design" && matchesQuery(p.name)).map((p) => (
+            <div key={p.id} className="flex items-center gap-4 p-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5">{brandIcons.has(p.id) ? <img src={`/brands/${brandIcons.get(p.id)}.svg`} alt="" className="h-5 w-5" /> : <Link2 className="h-5 w-5 text-ink-muted" />}</div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="text-xs text-ink-faint">{p.description}</p></div>
+              <Badge variant="neutral">Coming soon</Badge>
+            </div>
+          ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {((filter === "all" && futureProviders.some((p) => p.category === "business" && matchesQuery(p.name)))) && (
+        <section aria-labelledby="cat-business" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="cat-business" className="font-display text-sm font-semibold tracking-tight text-ink">Business &amp; payments</h2>
+              <p className="text-xs text-ink-faint">Customer, payment and business messaging platforms.</p>
+            </div>
+          </div>
+          <Card>
+            <CardContent className="divide-y divide-glass-border p-0">
+
+          {filter === "all" && futureProviders.filter((p) => p.category === "business" && matchesQuery(p.name)).map((p) => (
+            <div key={p.id} className="flex items-center gap-4 p-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5">{brandIcons.has(p.id) ? <img src={`/brands/${brandIcons.get(p.id)}.svg`} alt="" className="h-5 w-5" /> : <Link2 className="h-5 w-5 text-ink-muted" />}</div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="text-xs text-ink-faint">{p.description}</p></div>
+              <Badge variant="neutral">Coming soon</Badge>
+            </div>
+          ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {((filter === "all" && futureProviders.some((p) => p.category === "education" && matchesQuery(p.name)))) && (
+        <section aria-labelledby="cat-education" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="cat-education" className="font-display text-sm font-semibold tracking-tight text-ink">Education</h2>
+              <p className="text-xs text-ink-faint">Learning platforms for courses and coursework.</p>
+            </div>
+          </div>
+          <Card>
+            <CardContent className="divide-y divide-glass-border p-0">
+
+          {filter === "all" && futureProviders.filter((p) => p.category === "education" && matchesQuery(p.name)).map((p) => (
+            <div key={p.id} className="flex items-center gap-4 p-5">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5">{brandIcons.has(p.id) ? <img src={`/brands/${brandIcons.get(p.id)}.svg`} alt="" className="h-5 w-5" /> : <Link2 className="h-5 w-5 text-ink-muted" />}</div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="text-xs text-ink-faint">{p.description}</p></div>
+              <Badge variant="neutral">Coming soon</Badge>
+            </div>
+          ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {noResults && (
+        <div className="rounded-2xl border border-glass-border bg-base-raised p-8 text-center">
+          <p className="text-sm font-semibold text-ink">No apps match your search</p>
+          <p className="mt-1 text-xs text-ink-faint">Try a different name or clear the filter.</p>
+        </div>
+      )}
 
       <div className="flex gap-3 rounded-2xl border border-success/15 bg-success/5 p-4">
         <Shield className="mt-0.5 h-5 w-5 shrink-0 text-success" />
