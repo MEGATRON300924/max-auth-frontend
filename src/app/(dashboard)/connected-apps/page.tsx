@@ -18,7 +18,6 @@ import { MaxHomeConnector } from "@/components/connected-apps/MaxHomeConnector";
 const futureProviders: { id: string; category: string; name: string; description: string }[] = [
   { id: "whatsapp", category: "social", name: "WhatsApp Business", description: "Connect business messaging, approved templates and conversations." },
   { id: "paystack", category: "business", name: "Paystack", description: "Connect merchant transactions and payment workflows securely." },
-  { id: "zoom", category: "productivity", name: "Zoom", description: "Manage meetings, recordings and transcripts." },
   { id: "figma", category: "design", name: "Figma", description: "Access design files, projects and comments." },
   { id: "canva", category: "design", name: "Canva", description: "Create, find and export designs and assets." },
   { id: "hubspot", category: "business", name: "HubSpot", description: "Manage CRM contacts, companies, deals and tickets." },
@@ -88,6 +87,7 @@ export default function ConnectedAppsPage() {
   const notion = useMemo(() => accounts.data?.find((a) => a.provider === "NOTION") ?? null, [accounts.data]);
   const linear = useMemo(() => accounts.data?.find((a) => a.provider === "LINEAR") ?? null, [accounts.data]);
   const trello = useMemo(() => accounts.data?.find((a) => a.provider === "TRELLO") ?? null, [accounts.data]);
+  const zoom = useMemo(() => accounts.data?.find((a) => a.provider === "ZOOM") ?? null, [accounts.data]);
   const microsoft = useMemo(() => accounts.data?.find((a) => a.provider === "MICROSOFT") ?? null, [accounts.data]);
   const github = useMemo(() => accounts.data?.find((a) => a.provider === "GITHUB") ?? null, [accounts.data]);
   const x = useMemo(() => accounts.data?.find((a) => a.provider === "X") ?? null, [accounts.data]);
@@ -103,7 +103,7 @@ export default function ConnectedAppsPage() {
     return true;
   };
   const liveApps: [string, ConnectedAccount | null][] = [
-    ["Google", google], ["Microsoft", microsoft], ["Notion", notion], ["Slack", slack], ["Linear", linear], ["Trello", trello],
+    ["Google", google], ["Microsoft", microsoft], ["Notion", notion], ["Slack", slack], ["Linear", linear], ["Trello", trello], ["Zoom", zoom],
     ["Spotify", spotify], ["YouTube Music", youtubeMusic], ["Discord", discord], ["X", x], ["Instagram", instagram], ["TikTok", tiktok], ["GitHub", github],
   ];
   const connectedCount = liveApps.filter(([, a]) => a).length;
@@ -123,6 +123,7 @@ export default function ConnectedAppsPage() {
     const notionResult = params.get("notion");
     const linearResult = params.get("linear");
     const trelloResult = params.get("trello");
+    const zoomResult = params.get("zoom");
     const microsoftResult = params.get("microsoft");
     const githubResult = params.get("github");
     const xResult = params.get("x");
@@ -146,6 +147,8 @@ export default function ConnectedAppsPage() {
     }
     if (trelloResult === "connected") { showToast({ title: "Trello connected", description: "Your Trello account is now linked to MAX.", variant: "success" }); accounts.refetch(); window.history.replaceState({}, "", "/connected-apps"); }
     else if (trelloResult === "error") { showToast({ title: "Trello connection failed", description: "Trello could not be connected. Check the Trello app configuration and try again.", variant: "error" }); window.history.replaceState({}, "", "/connected-apps"); }
+    if (zoomResult === "connected") { showToast({ title: "Zoom connected", description: "Your Zoom account is now linked to MAX.", variant: "success" }); accounts.refetch(); window.history.replaceState({}, "", "/connected-apps"); }
+    else if (zoomResult === "error") { showToast({ title: "Zoom connection failed", description: "Zoom could not be connected. Check the Zoom OAuth configuration and try again.", variant: "error" }); window.history.replaceState({}, "", "/connected-apps"); }
     if (linearResult === "connected") {
       showToast({ title: "Linear connected", description: "Your Linear account is now linked to MAX.", variant: "success" });
       accounts.refetch();
@@ -239,6 +242,15 @@ export default function ConnectedAppsPage() {
       showToast({ title: "Could not start Notion connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
     }
   }
+  async function connectZoom() {
+    try {
+      const { authorizationUrl } = await connectedAccountsApi.zoomConnect();
+      window.location.assign(authorizationUrl);
+    } catch (err) {
+      showToast({ title: "Could not start Zoom connection", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
+    }
+  }
+
   async function connectTrello() {
     try {
       const { authorizationUrl } = await connectedAccountsApi.trelloConnect();
@@ -446,7 +458,7 @@ export default function ConnectedAppsPage() {
 
       {notice && <div className="rounded-2xl border border-warning/20 bg-warning/5 p-4 text-sm text-ink-muted">{notice}</div>}
 
-      {(show("Google", google) || show("Microsoft", microsoft) || show("Notion", notion) || show("Slack", slack) || show("Linear", linear) || show("Trello", trello) || (filter === "all" && futureProviders.some((p) => p.category === "productivity" && matchesQuery(p.name)))) && (
+      {(show("Google", google) || show("Microsoft", microsoft) || show("Notion", notion) || show("Slack", slack) || show("Linear", linear) || show("Trello", trello) || show("Zoom", zoom) || (filter === "all" && futureProviders.some((p) => p.category === "productivity" && matchesQuery(p.name)))) && (
         <section aria-labelledby="cat-productivity" className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2 px-1">
             <div>
@@ -536,6 +548,13 @@ export default function ConnectedAppsPage() {
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Linear</p><p className="text-xs text-ink-faint">Manage engineering issues, projects, cycles and comments.</p></div>
             {linear ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={linear} /><Button size="sm" variant="secondary" onClick={connectLinear} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(linear.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectLinear} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Linear</Button>}
           </div>
+          )}
+          {show("Zoom", zoom) && (
+            <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#2D8CFF]/10"><img src="/brands/zoom.svg" alt="" className="h-5 w-5" /></div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-ink">Zoom</p><p className="text-xs text-ink-faint">Schedule and manage meetings, and access eligible cloud recordings and transcripts.</p>{zoom && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint"><span>Linked {new Date(zoom.linkedAt).toLocaleDateString()}</span><Badge variant="success">Meetings</Badge><Badge variant="success">Approved permissions</Badge></div>}</div>
+              {zoom ? <div className="flex items-center gap-2"><ConnectionStatusBadge account={zoom} /><Button size="sm" variant="secondary" onClick={connectZoom} disabled={busy}><RefreshCw className="h-3.5 w-3.5" /> Reconnect</Button><Button size="sm" variant="ghost" onClick={() => setUnlinkId(zoom.id)} disabled={busy}><Unlink className="h-3.5 w-3.5" /> Unlink</Button></div> : <Button size="sm" onClick={connectZoom} disabled={busy}><Link2 className="h-3.5 w-3.5" /> Connect Zoom</Button>}
+            </div>
           )}
           {show("Trello", trello) && (
           <div className="flex items-center gap-4 p-5">
