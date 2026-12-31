@@ -13,7 +13,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (identifier: string, password: string, rememberMe?: boolean, mfaCode?: string) => Promise<void>;
   googleLogin: (credential: string, mfaCode?: string) => Promise<void>;
-  register: (input: { username: string; email: string; password: string; fullName: string; displayName: string; ageConfirmed: true; dateOfBirth: string; parentEmail?: string; country: string; rememberMe?: boolean; oauthRequestToken?: string }) => Promise<void>;
+  register: (input: { username: string; email: string; password: string; fullName: string; displayName: string; ageConfirmed: true; dateOfBirth: string; parentEmail?: string; country: string; timezone?: string; rememberMe?: boolean; oauthRequestToken?: string }) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
