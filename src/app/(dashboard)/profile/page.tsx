@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { User, Languages, Clock, Camera, Loader2 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -18,6 +19,7 @@ import { ProfileRing } from "@/components/subscription/PlanIdentity";
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
+  const router = useRouter();
   const { showToast } = useToast();
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
@@ -31,6 +33,7 @@ export default function ProfilePage() {
   const [showRegionChangeNotice, setShowRegionChangeNotice] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [parentEmail, setParentEmail] = useState("");
+  const [dateOfBirthConfirmed, setDateOfBirthConfirmed] = useState(false);
   const [isSavingDateOfBirth, setIsSavingDateOfBirth] = useState(false);
 
   useEffect(() => {
@@ -101,14 +104,16 @@ export default function ProfilePage() {
 
   const handleDateOfBirthSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!dateOfBirth) return;
+    if (!dateOfBirth || !dateOfBirthConfirmed) return;
     setIsSavingDateOfBirth(true);
     try {
       const result = await authApi.setDateOfBirth({ dateOfBirth, ageConfirmed: true, ...(parentEmail.trim() ? { parentEmail: parentEmail.trim() } : {}) });
       await refreshUser();
       setDateOfBirth("");
       setParentEmail("");
+      setDateOfBirthConfirmed(false);
       showToast({ title: result.parentalApprovalRequired ? "Parent approval requested" : "Date of birth saved", description: result.parentalApprovalRequired ? "Your account is waiting for parent or guardian approval." : "MAX will now calculate your age automatically from your birthday.", variant: "success" });
+      if (result.parentalApprovalRequired) router.push("/parental-approval/pending");
     } catch (err) {
       showToast({ title: "Could not save date of birth", description: err instanceof ApiError ? err.message : "Please try again.", variant: "error" });
     } finally {
@@ -257,7 +262,11 @@ export default function ProfilePage() {
                   <input id="accountDateOfBirth" type="date" autoComplete="bday" max={new Date().toLocaleDateString("en-CA")} value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} required className="h-11 w-full rounded-xl border border-glass-border bg-base px-3 text-sm text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
                 </div>
                 <Input label="Parent or guardian email (if under 18)" type="email" value={parentEmail} onChange={(event) => setParentEmail(event.target.value)} placeholder="parent@example.com" />
-                <Button type="submit" isLoading={isSavingDateOfBirth} disabled={!dateOfBirth}>Save date of birth</Button>
+                <Button type="submit" isLoading={isSavingDateOfBirth} disabled={!dateOfBirth || !dateOfBirthConfirmed}>Save date of birth</Button>
+                <label className="flex items-start gap-2 text-sm text-ink-muted sm:col-span-3">
+                  <input type="checkbox" checked={dateOfBirthConfirmed} onChange={(event) => setDateOfBirthConfirmed(event.target.checked)} className="mt-1" />
+                  I confirm that the date of birth I entered is correct.
+                </label>
               </form>
               <p className="mt-3 text-xs text-ink-muted">You can add this once. If the date is incorrect after saving, contact MAX Support for an audited correction.</p>
             </CardContent>
