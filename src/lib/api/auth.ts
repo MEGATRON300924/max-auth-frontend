@@ -3,11 +3,12 @@ import { tokenStore } from "./tokenStore";
 import type { MaxUser } from "@/types/api";
 
 export interface AuthPayload { user: MaxUser; accessToken: string; }
-export interface ParentalConsentDetails { childName: string; ageGroup: "UNDER_16" | "AGE_16_17"; expiresAt: string; parentEmail: string; }
+export interface ParentalConsentDetails { childName: string; requestedProduct?: string; ageGroup: "UNDER_16" | "AGE_16_17"; expiresAt: string; parentEmail: string; }
 export interface OAuthAuthorizationRequest { clientId: string; clientName: string; clientLogo?: string; clientWebsite?: string; redirectUri: string; scopes: string[]; codeChallenge?: string; codeChallengeMethod?: "S256"; state: string; expiresAt: number; businessId?: string; businessName?: string; }
 
 export const authApi = {
-  async register(input: { username: string; email: string; password: string; fullName: string; displayName: string; ageConfirmed: true; dateOfBirth: string; parentEmail?: string; country: string; rememberMe?: boolean; oauthRequestToken?: string }) { const data = await apiClient.post<AuthPayload>("/auth/register", input, { skipAuth: true }); tokenStore.set(data.accessToken); return data; },
+  async register(input: { username: string; email: string; password: string; fullName: string; displayName: string; ageConfirmed: true; dateOfBirth: string; parentEmail?: string; country: string; timezone?: string; rememberMe?: boolean; oauthRequestToken?: string }) { const data = await apiClient.post<AuthPayload>("/auth/register", input, { skipAuth: true }); tokenStore.set(data.accessToken); return data; },
+  setDateOfBirth(input: { dateOfBirth: string; ageConfirmed: true; parentEmail?: string; timezone?: string; parentalApprovalMode?: "VERIFY_NOW" | "CONTINUE_7_DAYS" }) { return apiClient.post<{ user: MaxUser; parentalApprovalRequired: boolean; parentalApprovalGraceUntil?: string | null; accountAccessMode?: string }>("/auth/date-of-birth", input); },
   async login(identifier: string, password: string, rememberMe = true, mfaCode?: string) { const data = await apiClient.post<AuthPayload>("/auth/login", { identifier, password, rememberMe, ...(mfaCode ? { mfaCode } : {}) }, { skipAuth: true }); tokenStore.set(data.accessToken); return data; },
   async google(credential: string, mfaCode?: string) { const data = await apiClient.post<AuthPayload>("/auth/google", { credential, ...(mfaCode ? { mfaCode } : {}) }, { skipAuth: true }); tokenStore.set(data.accessToken); return data; },
   async logout() { try { await apiClient.post("/auth/logout", undefined, { needsCsrf: true, skipAuth: true }); } finally { tokenStore.set(null); } },

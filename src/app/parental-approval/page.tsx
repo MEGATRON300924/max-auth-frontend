@@ -106,6 +106,11 @@ export default function ParentalApprovalPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-500">MAX Family</p>
               <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Do you have a MAX Auth account?</h1>
               <p className="mt-3 text-sm leading-6 text-ink-muted">A young person using the name <strong className="font-semibold text-ink">{details.childName}</strong> has requested a MAX Account and entered your email as their parent or guardian.</p>
+              <div className="my-5 rounded-2xl border border-brand-500/20 bg-brand-500/5 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-500">Requesting MAX service</p>
+                <p className="mt-1 text-sm font-semibold text-ink">{details.requestedProduct || "MAX Auth"}</p>
+                <p className="mt-1 text-xs leading-5 text-ink-muted">This identifies the MAX service that initiated this approval request. Approval does not reveal private chats, prompts, files or activity.</p>
+              </div>
               <div className="my-6 flex items-start gap-3 rounded-2xl border border-glass-border bg-base p-4">
                 <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-ink-muted" />
                 <div>
