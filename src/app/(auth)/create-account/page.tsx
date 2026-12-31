@@ -137,6 +137,7 @@ export default function CreateAccountPage() {
         ageConfirmed: true,
         dateOfBirth,
         country,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
         ...(ageGroup !== "AGE_18_PLUS" ? { parentEmail: parentEmail.trim() } : {}),
         rememberMe,
         ...(ageGroup === "AGE_18_PLUS" && getOAuthRequestToken() ? { oauthRequestToken: getOAuthRequestToken()! } : {}),
