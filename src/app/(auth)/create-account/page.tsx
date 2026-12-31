@@ -135,7 +135,7 @@ export default function CreateAccountPage() {
         email: email.trim(),
         password,
         ageConfirmed: true,
-        ageGroup,
+        dateOfBirth,
         country,
         ...(ageGroup !== "AGE_18_PLUS" ? { parentEmail: parentEmail.trim() } : {}),
         rememberMe,
