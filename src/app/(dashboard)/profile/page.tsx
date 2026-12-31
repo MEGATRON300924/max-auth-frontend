@@ -110,7 +110,7 @@ export default function ProfilePage() {
     if (!dateOfBirth || !dateOfBirthConfirmed) return;
     setIsSavingDateOfBirth(true);
     try {
-      const result = await authApi.setDateOfBirth({ dateOfBirth, ageConfirmed: true, ...(parentEmail.trim() ? { parentEmail: parentEmail.trim() } : {}) });
+      const result = await authApi.setDateOfBirth({ dateOfBirth, ageConfirmed: true, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", ...(parentEmail.trim() ? { parentEmail: parentEmail.trim() } : {}) });
       await refreshUser();
       setDateOfBirth("");
       setParentEmail("");
