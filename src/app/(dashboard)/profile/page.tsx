@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useRouter } from "next/navigation";
 import { User, Languages, Clock, Camera, Loader2 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -21,7 +20,6 @@ import { ProfileRing } from "@/components/subscription/PlanIdentity";
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
   const router = useRouter();
-  const router = useRouter();
   const { showToast } = useToast();
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
@@ -35,7 +33,6 @@ export default function ProfilePage() {
   const [showRegionChangeNotice, setShowRegionChangeNotice] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [parentEmail, setParentEmail] = useState("");
-  const [dateOfBirthConfirmed, setDateOfBirthConfirmed] = useState(false);
   const [dateOfBirthConfirmed, setDateOfBirthConfirmed] = useState(false);
   const [isSavingDateOfBirth, setIsSavingDateOfBirth] = useState(false);
 
