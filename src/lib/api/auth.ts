@@ -3,7 +3,7 @@ import { tokenStore } from "./tokenStore";
 import type { MaxUser } from "@/types/api";
 
 export interface AuthPayload { user: MaxUser; accessToken: string; }
-export interface ParentalConsentDetails { childName: string; ageGroup: "UNDER_16" | "AGE_16_17"; expiresAt: string; parentEmail: string; }
+export interface ParentalConsentDetails { childName: string; requestedProduct?: string; ageGroup: "UNDER_16" | "AGE_16_17"; expiresAt: string; parentEmail: string; }
 export interface OAuthAuthorizationRequest { clientId: string; clientName: string; clientLogo?: string; clientWebsite?: string; redirectUri: string; scopes: string[]; codeChallenge?: string; codeChallengeMethod?: "S256"; state: string; expiresAt: number; businessId?: string; businessName?: string; }
 
 export const authApi = {
